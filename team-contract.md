@@ -23,3 +23,4 @@
 - XXX will take notes during all meetings and post them on GitHub Wiki within 1 day.
 
 ## Conduct
+- Everyone agrees to the code of conduct outlined in the course policies.
