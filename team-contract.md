@@ -20,7 +20,7 @@
 - Decisions can be made during meetings even some members are absent.
 
 - Abigail will post the agenda for the week in our group chat before Mon class.
-- Brian will take notes during all meetings and post them on GitHub Wiki within 1 day.
+- Brian will take notes during all meetings and post them in the WeChat group.
 
 ## Individual Expectations
 - Complete assigned tasks by the deadlines.
@@ -28,6 +28,9 @@
 - Provide constructive feedback during reviews.
 - Each member will take turns listening as well as talking, and active listening will be a strategy for all group discussions.
 - Members will not work on other assignments during meetings and will be engaged.
+- Pull requests will be used to coordinate code changes from everyone.
+
+## Conflict Management
 
 ## Conduct
 - Everyone agrees to the code of conduct outlined in the course policies.
