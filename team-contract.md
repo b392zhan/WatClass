@@ -32,5 +32,17 @@
 
 ## Conflict Management
 
+- Primary Approach - Collaboration:
+
+  We commit to addressing conflicts directly and constructively as our first response to any disagreement. Team members will actively engage in open discussion, share perspectives honestly, and work together to find solutions that benefit everyone. We believe that facing challenges head-on with a positive attitude leads to the strongest outcomes and helps build team trust.
+
+- Secondary Approach - Compromise:
+
+  If collaboration doesn't yield results within a reasonable timeframe, we will move to finding middle-ground solutions. Team members will identify key priorities and be willing to make mutual concessions to reach an acceptable solution that allows the project to move forward.
+
+- Last Resort - Accommodation:
+
+  When time constraints or project priorities demand immediate resolution, we may choose to focus on points of agreement and temporarily set aside differences. However, we recognize this should not be our default approach, as it may leave underlying issues unresolved. We will revisit these situations during team retrospectives to prevent similar conflicts in the future.
+
 ## Conduct
 - Everyone agrees to the code of conduct outlined in the course policies.
