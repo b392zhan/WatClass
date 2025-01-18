@@ -27,7 +27,7 @@
 - Communicate promptly about potential delays or challenges.
 - Provide constructive feedback during reviews.
 - Each member will take turns listening as well as talking, and active listening will be a strategy for all group discussions.
-- - Members will not work on other assignments during meetings and will be engaged.
+- Members will not work on other assignments during meetings and will be engaged.
 
 ## Conduct
 - Everyone agrees to the code of conduct outlined in the course policies.
