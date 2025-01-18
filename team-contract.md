@@ -22,7 +22,7 @@
 - Each member will take turns listening as well as talking, and active listening will be a strategy for all group discussions.
 
 - XXX will post the agenda for the week in our group chat before Mon class.
-- XXX will take notes during all meetings and post them on GitHub Wiki within 1 day.
+- Brian will take notes during all meetings and post them on GitHub Wiki within 1 day.
 
 ## Conduct
 - Everyone agrees to the code of conduct outlined in the course policies.
