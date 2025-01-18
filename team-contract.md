@@ -1,11 +1,13 @@
-# Team Contract (Team XX)
+# Team Contract (Team 05)
 
 ## Roles
 
-- XXX is our team lead, and is responsible for coordinating the project.
-- XXX is responsible for merging code into main branch and producing product releases.
-- XXX is responsible for the front-end design and features.
-- XXX is responsible for the database and backend design.
+- Brian Zhang is our team lead, and is responsible for coordinating the project and keeping the team on track.
+- Abigail Xu is our technical lead who will make the high-level technical decisions and is ensuring the technical aspects of the project are completed correctly.
+- Mingxuan Yin is our DevOps lead who is responsible for hosting the app/database and producing product releases.
+- Steven Liu is our Front-End Design Lead who is responsible for the front-end design and features.
+- Kaihang Jiang is our Back-End Design Lead who is responsible for the database and backend design.
+- Xiaofeng Wang is our QA Lead who is ensuring all aspects and features of the app work as expected.
 
 ## Communication and Meetings
 
