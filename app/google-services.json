@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "5964983447",
+    "firebase_url": "https://watclass-a6faa-default-rtdb.firebaseio.com",
+    "project_id": "watclass-a6faa",
+    "storage_bucket": "watclass-a6faa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:5964983447:android:bd3f0f23014aa78ed74dd2",
+        "android_client_info": {
+          "package_name": "team05.watclass"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLegjMNyDG1H56evbEgdO7NN2N-sM28Q0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
