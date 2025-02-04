@@ -6,14 +6,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/black"
-    tools:context=".ui.login.LoginFragment">
+    android:paddingTop="50dp"
+    tools:context=".ui.login.SignupFragment">
 
     <!-- App Logo -->
     <ImageView
         android:id="@+id/logo"
         android:layout_width="64dp"
         android:layout_height="64dp"
-        android:src="@drawable/ic_login"
+        android:src="@drawable/ic_watclass"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -25,7 +26,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="WatClass"
-        android:textSize="24sp"
+        android:textSize="40sp"
         android:textStyle="bold"
         android:textColor="@android:color/white"
         app:layout_constraintTop_toBottomOf="@id/logo"
@@ -52,8 +53,8 @@
         android:layout_width="match_parent"
         android:layout_height="503dp"
         android:layout_marginHorizontal="0dp"
-        android:layout_marginTop="32dp"
-        android:background="@drawable/bg_card_top_rounded"
+        android:layout_marginTop="48dp"
+        app:cardBackgroundColor="@color/black"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/subtitle">
@@ -62,14 +63,25 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:background="@drawable/bg_card_top_rounded"
+            android:paddingTop="40dp"
+            android:paddingLeft="24dp"
+            android:paddingRight="24dp">
 
             <!-- Email Input -->
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Email"
-                app:startIconDrawable="@drawable/ic_email">
+                app:startIconDrawable="@drawable/ic_email"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeWidth="0dp"
+                app:boxBackgroundMode="filled"
+                app:boxBackgroundColor="@android:color/white"
+                app:startIconTint="@color/olive">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/email_input"
@@ -85,7 +97,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:hint="Password"
-                app:startIconDrawable="@drawable/ic_lock">
+                app:startIconDrawable="@drawable/ic_lock"
+                app:boxCornerRadiusTopStart="10dp"
+                app:boxCornerRadiusTopEnd="10dp"
+                app:boxCornerRadiusBottomStart="10dp"
+                app:boxCornerRadiusBottomEnd="10dp"
+                app:boxStrokeWidth="0dp"
+                app:boxBackgroundMode="filled"
+                app:boxBackgroundColor="@android:color/white"
+                app:startIconTint="@color/olive">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/password_input"
@@ -101,6 +121,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
+                android:padding="12dp"
+                app:cornerRadius="10dp"
                 android:backgroundTint="@color/yellow"
                 android:text="Sign In"
                 android:textColor="@android:color/white"
@@ -111,7 +133,9 @@
                 android:id="@+id/btn_create_account"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
+                android:padding="12dp"
+                app:cornerRadius="10dp"
                 android:backgroundTint="@color/gray"
                 android:text="Create Account"
                 android:textColor="@android:color/white"

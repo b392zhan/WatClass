@@ -16,6 +16,30 @@
             app:destination="@id/navigation_home"
             app:popUpTo="@id/navigation_login"
             app:popUpToInclusive="true" />
+        <!-- Navigate to SignUp page -->
+        <action
+            android:id="@+id/action_login_to_signup"
+            app:destination="@id/navigation_signup" />
+    </fragment>
+
+    <!-- Sign Up Fragment -->
+    <fragment
+        android:id="@+id/navigation_signup"
+        android:name="team05.watclass.ui.signup.SignupFragment"
+        android:label="@string/title_signup"
+        tools:layout="@layout/fragment_signup">
+
+        <!-- Navigate to Home after successful sign-up -->
+        <action
+            android:id="@+id/action_signup_to_home"
+            app:destination="@id/navigation_home"
+            app:popUpTo="@id/navigation_signup"
+            app:popUpToInclusive="true" />
+
+        <!-- Navigate back to Login -->
+        <action
+            android:id="@+id/action_signup_to_login"
+            app:destination="@id/navigation_login" />
     </fragment>
 
     <!-- Home Fragment -->

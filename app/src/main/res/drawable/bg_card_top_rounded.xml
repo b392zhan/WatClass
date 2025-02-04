@@ -2,6 +2,6 @@
     android:shape="rectangle">
 
     <!-- Rounded Top Corners -->
-    <corners android:topLeftRadius="100dp" android:topRightRadius="100dp"/>
+    <corners android:topLeftRadius="30dp" android:topRightRadius="30dp"/>
     <solid android:color="@color/light_gray"/>
 </shape>

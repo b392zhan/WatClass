@@ -1,10 +1,13 @@
 package team05.watclass
 
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
+import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
@@ -40,18 +43,35 @@ class MainActivity : AppCompatActivity() {
             )
         )
 
+        // enable action bar
         setupActionBarWithNavController(navController, appBarConfiguration)
         navView.setupWithNavController(navController)
 
-        // hide nav and top bar on Login
+        // show/hide action bar and bottom nav based on the destination
         navController.addOnDestinationChangedListener { _, destination, _ ->
-            if (destination.id == R.id.navigation_login) {
-                navView.visibility = View.GONE  // Hide Bottom NavBar
-                supportActionBar?.hide()  // Hide Top Action Bar
-            } else {
-                navView.visibility = View.VISIBLE  // Show Bottom NavBar
-                supportActionBar?.show()  // Show Top Action Bar
+            when (destination.id) {
+                R.id.navigation_login -> {
+                    // hide both action bar and nav on Login Page
+                    supportActionBar?.hide()
+                    navView.visibility = View.GONE
+                }
+                R.id.navigation_signup -> {
+                    // show action bar, but Hide nav on SignUp Page
+                    supportActionBar?.show()
+                    navView.visibility = View.GONE
+                }
+                else -> {
+                    // both action bar & nav for all other
+                    supportActionBar?.show()
+                    navView.visibility = View.VISIBLE
+                }
             }
         }
+    }
+
+    // Handle Action Bar Back Arrow Click
+    override fun onSupportNavigateUp(): Boolean {
+        val navController = findNavController(R.id.nav_host_fragment_activity_main)
+        return navController.navigateUp() || super.onSupportNavigateUp()
     }
 }
