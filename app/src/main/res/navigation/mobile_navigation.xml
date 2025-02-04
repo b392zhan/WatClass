@@ -3,35 +3,78 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
-    app:startDestination="@+id/navigation_home">
+    app:startDestination="@id/navigation_login">
 
+    <!-- Login Fragment (First screen on launch) -->
+    <fragment
+        android:id="@+id/navigation_login"
+        android:name="team05.watclass.ui.login.LoginFragment"
+        android:label="@string/title_login"
+        tools:layout="@layout/fragment_login">
+        <action
+            android:id="@+id/action_login_to_home"
+            app:destination="@id/navigation_home"
+            app:popUpTo="@id/navigation_login"
+            app:popUpToInclusive="true" />
+        <!-- Navigate to SignUp page -->
+        <action
+            android:id="@+id/action_login_to_signup"
+            app:destination="@id/navigation_signup" />
+    </fragment>
+
+    <!-- Sign Up Fragment -->
+    <fragment
+        android:id="@+id/navigation_signup"
+        android:name="team05.watclass.ui.signup.SignupFragment"
+        android:label="@string/title_signup"
+        tools:layout="@layout/fragment_signup">
+
+        <!-- Navigate to Home after successful sign-up -->
+        <action
+            android:id="@+id/action_signup_to_home"
+            app:destination="@id/navigation_home"
+            app:popUpTo="@id/navigation_signup"
+            app:popUpToInclusive="true" />
+
+        <!-- Navigate back to Login -->
+        <action
+            android:id="@+id/action_signup_to_login"
+            app:destination="@id/navigation_login" />
+    </fragment>
+
+    <!-- Home Fragment -->
     <fragment
         android:id="@+id/navigation_home"
         android:name="team05.watclass.ui.home.HomeFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home" />
 
+    <!-- Calendar Fragment -->
     <fragment
-        android:id="@+id/navigation_dashboard"
-        android:name="team05.watclass.ui.dashboard.DashboardFragment"
-        android:label="@string/title_dashboard"
-        tools:layout="@layout/fragment_dashboard" />
+        android:id="@+id/navigation_calendar"
+        android:name="team05.watclass.ui.calendar.CalendarFragment"
+        android:label="@string/title_calendar"
+        tools:layout="@layout/fragment_calendar" />
 
+    <!-- Profile Fragment -->
+    <fragment
+        android:id="@+id/navigation_profile"
+        android:name="team05.watclass.ui.profile.ProfileFragment"
+        android:label="@string/title_profile"
+        tools:layout="@layout/fragment_profile" />
+
+    <!-- Notifications Fragment -->
     <fragment
         android:id="@+id/navigation_notifications"
         android:name="team05.watclass.ui.notifications.NotificationsFragment"
         android:label="@string/title_notifications"
         tools:layout="@layout/fragment_notifications" />
 
-    <fragment
-        android:id="@+id/navigation_login"
-        android:name="team05.watclass.ui.login.LoginFragment"
-        android:label="@string/title_login"
-        tools:layout="@layout/fragment_login" />
-
+    <!-- Add Event Fragment (Optional) -->
     <fragment
         android:id="@+id/navigation_add_event"
         android:name="team05.watclass.ui.addevent.AddeventFragment"
         android:label="@string/title_add_event"
         tools:layout="@layout/fragment_addevent" />
+
 </navigation>

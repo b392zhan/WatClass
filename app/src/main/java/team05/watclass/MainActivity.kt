@@ -1,9 +1,14 @@
 package team05.watclass
 
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.View
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.navigation.NavController
 import androidx.navigation.findNavController
+import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
@@ -12,6 +17,7 @@ import team05.watclass.databinding.ActivityMainBinding
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var navController: NavController
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,16 +27,51 @@ class MainActivity : AppCompatActivity() {
 
         val navView: BottomNavigationView = binding.navView
 
-        val navController = findNavController(R.id.nav_host_fragment_activity_main)
-        // Passing each menu ID as a set of Ids because each
-        // menu should be considered as top level destinations.
+        // check NavHostFragment
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main) as? NavHostFragment
+                ?: throw IllegalStateException("NavHostFragment not found!")
+
+        navController = navHostFragment.navController
+
+        // top-level destinations (except login)
         val appBarConfiguration = AppBarConfiguration(
             setOf(
-                R.id.navigation_home, R.id.navigation_dashboard, R.id.navigation_notifications,
-                R.id.navigation_add_event, R.id.navigation_login
+                R.id.navigation_home,
+                R.id.navigation_calendar,
+                R.id.navigation_profile
             )
         )
+
+        // enable action bar
         setupActionBarWithNavController(navController, appBarConfiguration)
         navView.setupWithNavController(navController)
+
+        // show/hide action bar and bottom nav based on the destination
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            when (destination.id) {
+                R.id.navigation_login -> {
+                    // hide both action bar and nav on Login Page
+                    supportActionBar?.hide()
+                    navView.visibility = View.GONE
+                }
+                R.id.navigation_signup -> {
+                    // show action bar, but Hide nav on SignUp Page
+                    supportActionBar?.show()
+                    navView.visibility = View.GONE
+                }
+                else -> {
+                    // both action bar & nav for all other
+                    supportActionBar?.show()
+                    navView.visibility = View.VISIBLE
+                }
+            }
+        }
+    }
+
+    // Handle Action Bar Back Arrow Click
+    override fun onSupportNavigateUp(): Boolean {
+        val navController = findNavController(R.id.nav_host_fragment_activity_main)
+        return navController.navigateUp() || super.onSupportNavigateUp()
     }
 }

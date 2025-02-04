@@ -1,4 +1,4 @@
-package team05.watclass.ui.home.adapter
+package team05.watclass.ui.calendar.adapter
 
 import java.util.Calendar
 

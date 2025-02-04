@@ -1,4 +1,4 @@
-package team05.watclass.ui.home.adapter
+package team05.watclass.ui.calendar.adapter
 
 import com.alamkanak.weekview.WeekViewEntity
 import com.alamkanak.weekview.WeekView
