@@ -12,8 +12,8 @@ class MyCustomPagingAdapter(
         return WeekViewEntity.Event.Builder(item)
             .setId(item.id)
             .setTitle(item.title)
-            .setStartTime(item.startTime)
-            .setEndTime(item.endTime)
+            .setStartTime(item.getStartTimeAsCalendar())
+            .setEndTime(item.getEndTimeAsCalendar())
             .build()
     }
 
