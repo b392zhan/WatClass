@@ -7,29 +7,28 @@
     tools:context=".ui.calendar.CalendarFragment">
 
 
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
+        android:gravity="center"
+        android:background="@color/white"
         android:padding="8dp">
-
 
         <Button
             android:id="@+id/prevWeekButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
+            android:layout_marginEnd="16dp"
             android:text="&lt;&lt; Previous Week" />
-
 
         <Button
             android:id="@+id/nextWeekButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
-            android:text="Next Week &gt;&gt;" />
-    </LinearLayout>
-
+    android:layout_height="wrap_content"
+    android:text="Next Week &gt;&gt;" />
+</LinearLayout>
 
     <com.alamkanak.weekview.WeekView
         android:id="@+id/weekView"
