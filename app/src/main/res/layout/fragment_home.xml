@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
+    android:paddingTop="80dp"
     tools:context=".ui.home.HomeFragment">
 
     <!-- Profile Section -->
@@ -14,14 +15,15 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:padding="16dp"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/profile_image"
             android:layout_width="50dp"
             android:layout_height="50dp"
             android:src="@drawable/ic_account"
-            android:scaleType="centerCrop"
+            android:scaleType="centerCrop"/>
 
         <TextView
             android:id="@+id/profile_name"
@@ -40,7 +42,6 @@
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:hint="Find more courses here..."
-        android:hintTextColor="#606060"
         android:paddingStart="16dp"
         android:background="@color/light_gray"
         android:elevation="2dp"
@@ -67,6 +68,7 @@
         android:textSize="16sp"
         android:textStyle="bold"
         app:layout_constraintTop_toBottomOf="@id/search_bar"
+        app:layout_constraintStart_toStartOf="@id/search_bar"
         tools:layout_editor_absoluteX="16dp" />
 
 
