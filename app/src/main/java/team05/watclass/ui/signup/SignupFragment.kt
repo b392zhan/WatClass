@@ -52,7 +52,7 @@ class SignupFragment : Fragment() {
         }
     }
 
-    // ✅ Improved Input Validation
+    // Improved Input Validation
     private fun validateInput(firstName: String, lastName: String, email: String, password: String): Boolean {
         if (firstName.isEmpty() || lastName.isEmpty()) {
             Toast.makeText(context, "First and Last name cannot be empty", Toast.LENGTH_SHORT).show()
@@ -77,7 +77,7 @@ class SignupFragment : Fragment() {
         return true
     }
 
-    // ✅ Create new user with Firebase Authentication
+    // Create new user with Firebase Authentication
     private fun registerUser(firstName: String, lastName: String, email: String, password: String) {
         mAuth.createUserWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if (task.isSuccessful) {
@@ -93,7 +93,7 @@ class SignupFragment : Fragment() {
         }
     }
 
-    // ✅ Store user details in Firebase Realtime Database
+    // Store user details in Firebase Realtime Database
     private fun saveUserToRealtimeDatabase(userId: String, firstName: String, lastName: String, email: String) {
         val userMap = mapOf(
             "userId" to userId,
