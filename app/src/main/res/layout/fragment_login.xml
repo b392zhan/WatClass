@@ -12,13 +12,13 @@
     <!-- App Logo -->
     <ImageView
         android:id="@+id/logo"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
+        android:layout_width="86dp"
+        android:layout_height="86dp"
         android:src="@drawable/ic_watclass"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="64dp" />
+        android:layout_marginTop="86dp" />
 
     <!-- App Name -->
     <TextView
@@ -53,7 +53,7 @@
         android:layout_width="match_parent"
         android:layout_height="503dp"
         android:layout_marginHorizontal="0dp"
-        android:layout_marginTop="48dp"
+        android:layout_marginTop="90dp"
         app:cardBackgroundColor="@color/black"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

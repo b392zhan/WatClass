@@ -77,6 +77,7 @@
             android:textColor="@color/black"/>
 
         <TextView
+            android:id="@+id/tvProfileName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="John Doe"
@@ -109,6 +110,7 @@
             android:textColor="@color/black"/>
 
         <TextView
+            android:id="@+id/tvProfileEmail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="xxx@uwaterloo.ca"
