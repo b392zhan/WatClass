@@ -1,13 +1,16 @@
 package team05.watclass
 
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.Menu
 import android.view.MenuItem
+import android.view.WindowInsetsController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
@@ -45,6 +48,18 @@ class MainActivity : AppCompatActivity() {
             )
         )
 
+        // set status bar color
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.decorView.windowInsetsController?.setSystemBarsAppearance(
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        }
+
+
         // enable action bar
         setupActionBarWithNavController(navController, appBarConfiguration)
         navView.setupWithNavController(navController)
@@ -56,6 +71,7 @@ class MainActivity : AppCompatActivity() {
                     // hide both action bar and nav on Login Page
                     supportActionBar?.hide()
                     navView.visibility = View.GONE
+
                 }
                 R.id.navigation_signup -> {
                     // show action bar, but Hide nav on SignUp Page
