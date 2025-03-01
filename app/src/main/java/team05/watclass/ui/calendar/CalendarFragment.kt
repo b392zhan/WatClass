@@ -101,6 +101,99 @@ class CalendarFragment : Fragment() {
         }
     }
 
+    // Not sure if we need this
+    private fun addTestEventsIfFirstVisit() {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            val userEventsRef = FirebaseDatabase.getInstance().getReference("events/$userId")
+
+            userEventsRef.get().addOnSuccessListener { snapshot ->
+                if (!snapshot.exists()) {
+                    val testEvent1 = MyEvent(
+                        id = 1L,
+                        title = "Test Class 1",
+                        type = "class",
+                        startTime = Calendar.getInstance().apply {
+                            add(Calendar.DAY_OF_MONTH, 0)
+                            set(Calendar.HOUR_OF_DAY, 10)
+                            set(Calendar.MINUTE, 0)
+                        }.timeInMillis,
+                        endTime = Calendar.getInstance().apply {
+                            add(Calendar.DAY_OF_MONTH, 0)
+                            set(Calendar.HOUR_OF_DAY, 11)
+                            set(Calendar.MINUTE, 0)
+                        }.timeInMillis
+                    )
+                    val testEvent2 = MyEvent(
+                        id = 2L,
+                        title = "Test Meeting",
+                        type = "meeting",
+                        startTime = Calendar.getInstance().apply {
+                            add(Calendar.DAY_OF_MONTH, 1)
+                            set(Calendar.HOUR_OF_DAY, 14)
+                            set(Calendar.MINUTE, 0)
+                        }.timeInMillis,
+                        endTime = Calendar.getInstance().apply {
+                            add(Calendar.DAY_OF_MONTH, 1)
+                            set(Calendar.HOUR_OF_DAY, 16)
+                            set(Calendar.MINUTE, 0)
+                        }.timeInMillis
+                    )
+                    val testEvent3 = MyEvent(
+                        id = 3L,
+                        title = "Test Class 2",
+                        type = "class",
+                        startTime = Calendar.getInstance().apply {
+                            add(Calendar.DAY_OF_MONTH, 2)
+                            set(Calendar.HOUR_OF_DAY, 10)
+                            set(Calendar.MINUTE, 0)
+                        }.timeInMillis,
+                        endTime = Calendar.getInstance().apply {
+                            add(Calendar.DAY_OF_MONTH, 2)
+                            set(Calendar.HOUR_OF_DAY, 11)
+                            set(Calendar.MINUTE, 0)
+                        }.timeInMillis
+                    )
+
+                    // test events
+                    userEventsRef.push().setValue(testEvent1)
+                    userEventsRef.push().setValue(testEvent2)
+                    userEventsRef.push().setValue(testEvent3)
+                }
+            }
+        }
+    }
+    private fun deleteAllEvents() {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            val userEventsRef = FirebaseDatabase.getInstance().getReference("events/$userId")
+            userEventsRef.removeValue()
+                .addOnSuccessListener {
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            "All events deleted successfully!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+                .addOnFailureListener { e ->
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Failed to delete events: ${e.message}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+        }
+    }
+    override fun onStop() {
+        super.onStop()
+        deleteAllEvents()
+    }
+
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
