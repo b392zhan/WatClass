@@ -1,12 +1,15 @@
 package team05.watclass.ui.addevent
 
+import android.R
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -24,6 +27,7 @@ class AddeventFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var viewModel: AddeventViewModel
     private val calendar = Calendar.getInstance()
+    private lateinit var eventTypeSpinner: Spinner
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -33,6 +37,9 @@ class AddeventFragment : Fragment() {
         viewModel = ViewModelProvider(this).get(AddeventViewModel::class.java)
         _binding = FragmentAddeventBinding.inflate(inflater, container, false)
 
+        eventTypeSpinner = binding.spinnerEventType
+        setupEventTypeSpinner()  // setup dropdown menu
+
         binding.inputStartDate.setOnClickListener { showDatePicker(binding.inputStartDate) }
         binding.inputStartTime.setOnClickListener { showTimePicker(binding.inputStartTime) }
         binding.inputEndDate.setOnClickListener { showDatePicker(binding.inputEndDate) }
@@ -40,6 +47,13 @@ class AddeventFragment : Fragment() {
         binding.buttonCreateEvent.setOnClickListener { createEvent() }
 
         return binding.root
+    }
+
+    private fun setupEventTypeSpinner() {
+        val eventTypes = arrayOf("*Select Type*","Meeting", "Assignment", "Class", "Other")
+        val adapter = ArrayAdapter(requireContext(), R.layout.simple_spinner_dropdown_item, eventTypes)
+        eventTypeSpinner.adapter = adapter
+
     }
 
     private fun showDatePicker(editText: EditText) {
@@ -66,7 +80,13 @@ class AddeventFragment : Fragment() {
         val startTime = binding.inputStartTime.text.toString()
         val endDate = binding.inputEndDate.text.toString()
         val endTime = binding.inputEndTime.text.toString()
+        val eventType = eventTypeSpinner.selectedItem.toString().lowercase(Locale.ROOT)
 
+
+        if (eventType == "*select type*") {
+            Toast.makeText(requireContext(), "Please select an event type", Toast.LENGTH_SHORT).show()
+            return
+        }
         if (name.isEmpty() || startDate == "Start Date" || startTime == "Start Time" || endDate == "End Date" || endTime == "End Time") {
             Toast.makeText(requireContext(), "Please fill all required fields", Toast.LENGTH_SHORT).show()
             return
@@ -84,9 +104,10 @@ class AddeventFragment : Fragment() {
             val newEvent = MyEvent(
                 id = eventId.hashCode().toLong(),
                 title = name,
-                type = "custom",
+                type = eventType,
                 startTime = startMillis,
-                endTime = endMillis
+                endTime = endMillis,
+                note = note
             )
 
             eventsRef.child(eventId).setValue(newEvent)
