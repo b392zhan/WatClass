@@ -14,6 +14,9 @@ import team05.watclass.databinding.FragmentAddeventBinding
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
+import team05.watclass.ui.calendar.adapter.MyEvent
 
 class AddeventFragment : Fragment() {
 
@@ -69,8 +72,32 @@ class AddeventFragment : Fragment() {
             return
         }
 
-        // You can save the event to ViewModel or Firebase here
-        Toast.makeText(requireContext(), "Event Created!", Toast.LENGTH_SHORT).show()
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            val eventsRef = FirebaseDatabase.getInstance().getReference("events/$userId")
+            val eventId = eventsRef.push().key ?: return
+
+            val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+            val startMillis = sdf.parse("$startDate $startTime")?.time ?: return
+            val endMillis = sdf.parse("$endDate $endTime")?.time ?: return
+
+            val newEvent = MyEvent(
+                id = eventId.hashCode().toLong(),
+                title = name,
+                type = "custom",
+                startTime = startMillis,
+                endTime = endMillis
+            )
+
+            eventsRef.child(eventId).setValue(newEvent)
+                .addOnSuccessListener {
+                    Toast.makeText(requireContext(), "Event added successfully!", Toast.LENGTH_SHORT).show()
+                    requireActivity().onBackPressed()  // 返回 CalendarFragment
+                }
+                .addOnFailureListener {
+                    Toast.makeText(requireContext(), "Failed to add event", Toast.LENGTH_SHORT).show()
+                }
+        }
     }
 
     override fun onDestroyView() {
