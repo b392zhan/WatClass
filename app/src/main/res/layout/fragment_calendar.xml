@@ -1,44 +1,57 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    tools:context=".ui.calendar.CalendarFragment">
-
-
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:background="@color/white"
-        android:padding="8dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <Button
-            android:id="@+id/prevWeekButton"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:text="&lt;&lt; Previous Week" />
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:background="@color/white"
+            android:padding="8dp">
 
-        <Button
-            android:id="@+id/nextWeekButton"
-            android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:text="Next Week &gt;&gt;" />
-</LinearLayout>
+            <Button
+                android:id="@+id/prevWeekButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:text="&lt;&lt; Previous Week" />
 
-    <com.alamkanak.weekview.WeekView
-        android:id="@+id/weekView"
-        android:layout_width="match_parent"
+            <Button
+                android:id="@+id/nextWeekButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Next Week &gt;&gt;" />
+        </LinearLayout>
+
+        <com.alamkanak.weekview.WeekView
+            android:id="@+id/weekView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            app:headerBackgroundColor="@color/black"
+            app:headerTextColor="@color/white"
+            app:hourHeight="60dp"
+            app:timeColumnPadding="8dp"
+            app:timeColumnTextColor="@color/black"
+            app:todayBackgroundColor="@color/silver" />
+    </LinearLayout>
+
+    <!-- Floating Action Button -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_add_event"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="0dp"
-        app:headerBackgroundColor="@color/black"
-        app:headerTextColor="@color/white"
-        app:hourHeight="60dp"
-        app:timeColumnPadding="8dp"
-        app:timeColumnTextColor="@color/black"
-        app:todayBackgroundColor="@color/silver" />
-</LinearLayout>
+        android:src="@android:drawable/ic_input_add"
+    android:tint="@color/white"
+    app:backgroundTint="@color/yellow"
+    android:layout_gravity="bottom|end"
+    android:layout_margin="16dp"/>
+
+</FrameLayout>

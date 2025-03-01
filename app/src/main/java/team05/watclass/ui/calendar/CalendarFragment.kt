@@ -6,12 +6,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.alamkanak.weekview.WeekView
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.*
+import team05.watclass.R
 import team05.watclass.databinding.FragmentCalendarBinding
 import team05.watclass.ui.calendar.adapter.MyCustomSimpleAdapter
 import team05.watclass.ui.calendar.adapter.MyEvent
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.*
 import java.util.Calendar
 
 class CalendarFragment : Fragment() {
@@ -33,9 +36,19 @@ class CalendarFragment : Fragment() {
         setupWeekView()
         setupNavigationButtons()
         observeFirebaseEvents()
-        addTestEventsIfFirstVisit() //add test
+        setupFabButton() // Add FAB button functionality
+        //addTestEventsIfFirstVisit() //add test
 
         return binding.root
+    }
+
+    private fun setupFabButton() {
+        //binding.fabAddEvent.visibility = View.VISIBLE // Force visibility
+        binding.fabAddEvent.bringToFront()
+        binding.fabAddEvent.setOnClickListener {
+            //Toast.makeText(requireContext(), "FAB Clicked", Toast.LENGTH_SHORT).show()
+            findNavController().navigate(R.id.action_calendar_to_add_event)
+        }
     }
 
     private fun setupWeekView() {
@@ -44,7 +57,6 @@ class CalendarFragment : Fragment() {
         weekView.adapter = adapter
         weekView.scrollToTime(9, 0)
 
-        // Set click listener for events
         adapter.onEventClick = { event, _ ->
             Toast.makeText(requireContext(), "Clicked: ${event.title}", Toast.LENGTH_SHORT).show()
         }
@@ -89,6 +101,7 @@ class CalendarFragment : Fragment() {
         }
     }
 
+    // Not sure if we need this
     private fun addTestEventsIfFirstVisit() {
         val userId = FirebaseAuth.getInstance().currentUser?.uid
         if (userId != null) {
@@ -179,6 +192,7 @@ class CalendarFragment : Fragment() {
         super.onStop()
         deleteAllEvents()
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()

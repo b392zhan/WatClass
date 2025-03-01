@@ -54,7 +54,13 @@
         android:id="@+id/navigation_calendar"
         android:name="team05.watclass.ui.calendar.CalendarFragment"
         android:label="@string/title_calendar"
-        tools:layout="@layout/fragment_calendar" />
+        tools:layout="@layout/fragment_calendar">
+
+        <!-- Add this action to navigate to the Add Event screen -->
+        <action
+            android:id="@+id/action_calendar_to_add_event"
+            app:destination="@id/navigation_add_event"/>
+    </fragment>
 
     <!-- Profile Fragment -->
     <fragment

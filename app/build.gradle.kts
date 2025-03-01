@@ -51,6 +51,8 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
     implementation("com.github.thellmund:android-week-view:5.3.2")
+    implementation("com.google.android.material:material:1.10.0")
+    implementation(libs.firebase.auth.ktx)
 //    implementation(libs.firebase.database)
 //    implementation(libs.firebase.auth)
     testImplementation(libs.junit)
