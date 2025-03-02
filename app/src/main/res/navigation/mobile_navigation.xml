@@ -28,14 +28,12 @@
         android:name="team05.watclass.ui.signup.SignupFragment"
         android:label="@string/title_signup"
         tools:layout="@layout/fragment_signup">
-
         <!-- Navigate to Home after successful sign-up -->
         <action
             android:id="@+id/action_signup_to_home"
             app:destination="@id/navigation_home"
             app:popUpTo="@id/navigation_signup"
             app:popUpToInclusive="true" />
-
         <!-- Navigate back to Login -->
         <action
             android:id="@+id/action_signup_to_login"
@@ -47,7 +45,12 @@
         android:id="@+id/navigation_home"
         android:name="team05.watclass.ui.home.HomeFragment"
         android:label="@string/title_home"
-        tools:layout="@layout/fragment_home" />
+        tools:layout="@layout/fragment_home">
+        <!-- Action to navigate to Course Detail -->
+        <action
+            android:id="@+id/action_home_to_courseDetail"
+            app:destination="@id/navigation_courseDetail" />
+    </fragment>
 
     <!-- Calendar Fragment -->
     <fragment
@@ -55,7 +58,6 @@
         android:name="team05.watclass.ui.calendar.CalendarFragment"
         android:label="@string/title_calendar"
         tools:layout="@layout/fragment_calendar">
-
         <!-- Add this action to navigate to the Add Event screen -->
         <action
             android:id="@+id/action_calendar_to_add_event"
@@ -90,5 +92,16 @@
         android:name="team05.watclass.ui.addevent.AddeventFragment"
         android:label="@string/title_add_event"
         tools:layout="@layout/fragment_addevent" />
+
+    <!-- Course Detail Fragment -->
+    <fragment
+        android:id="@+id/navigation_courseDetail"
+        android:name="team05.watclass.ui.home.CourseDetailFragment"
+        android:label="@string/title_course_detail"
+        tools:layout="@layout/fragment_course_detail">
+        <argument
+            android:name="courseId"
+            app:argType="string" />
+    </fragment>
 
 </navigation>
