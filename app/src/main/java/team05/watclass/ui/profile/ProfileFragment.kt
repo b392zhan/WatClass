@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import team05.watclass.R
 import team05.watclass.databinding.FragmentProfileBinding
 
 class ProfileFragment : Fragment() {
@@ -30,7 +32,23 @@ class ProfileFragment : Fragment() {
             binding.tvProfileEmail.text = email
         }
 
+        // check auth  state -> logout
+        profileViewModel.isUserLoggedOut.observe(viewLifecycleOwner) { isLoggedOut ->
+            if (isLoggedOut) {
+                navigateToLoginScreen()
+            }
+        }
+
+        // logout button click
+        binding.btnLogout.setOnClickListener {
+            profileViewModel.logout()
+        }
+
         return binding.root
+    }
+
+    private fun navigateToLoginScreen() {
+        findNavController().navigate(R.id.action_profile_to_login)
     }
 
     override fun onDestroyView() {

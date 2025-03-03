@@ -15,10 +15,18 @@ class ProfileViewModel : ViewModel() {
     private val _userEmail = MutableLiveData<String>()
     val userEmail: LiveData<String> get() = _userEmail
 
+    private val _isUserLoggedOut = MutableLiveData<Boolean>()
+    val isUserLoggedOut: LiveData<Boolean> get() = _isUserLoggedOut
+
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
     private val database: DatabaseReference = FirebaseDatabase.getInstance().getReference("users")
 
+    private val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+        _isUserLoggedOut.value = firebaseAuth.currentUser == null
+    }
+
     init {
+        auth.addAuthStateListener(authListener)
         fetchUserData()
     }
 
@@ -36,5 +44,14 @@ class ProfileViewModel : ViewModel() {
                 }
             }
         }
+    }
+
+    fun logout() {
+        auth.signOut()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        auth.removeAuthStateListener(authListener)
     }
 }

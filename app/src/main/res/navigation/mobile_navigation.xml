@@ -67,7 +67,15 @@
         android:id="@+id/navigation_profile"
         android:name="team05.watclass.ui.profile.ProfileFragment"
         android:label="@string/title_profile"
-        tools:layout="@layout/fragment_profile" />
+        tools:layout="@layout/fragment_profile">
+
+        <!-- logout action: nav back to login and clears back stack -->
+        <action
+            android:id="@+id/action_profile_to_login"
+            app:destination="@id/navigation_login"
+            app:popUpTo="@id/navigation_home"
+            app:popUpToInclusive="true"/>
+    </fragment>
 
     <!-- Notifications Fragment -->
     <fragment
