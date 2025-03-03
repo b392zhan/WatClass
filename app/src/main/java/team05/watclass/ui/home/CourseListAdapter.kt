@@ -4,7 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import team05.watclass.databinding.ItemCourseBinding
-import team05.watclass.ui.home.models.Course
+import team05.watclass.model.Course
 
 class CourseListAdapter(private val onCourseClick: (Course) -> Unit) :
     RecyclerView.Adapter<CourseListAdapter.CourseViewHolder>() {
@@ -20,8 +20,8 @@ class CourseListAdapter(private val onCourseClick: (Course) -> Unit) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(course: Course) {
             // Use the camelCase properties from the binding class:
-            binding.courseTitle.text = course.title
-            binding.courseCode.text = course.description
+            binding.courseTitle.text = course.courseId
+            binding.courseCode.text = course.courseName
             binding.root.setOnClickListener { onCourseClick(course) }
         }
     }

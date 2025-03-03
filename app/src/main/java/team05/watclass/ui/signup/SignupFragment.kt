@@ -11,7 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import team05.watclass.R
 import team05.watclass.databinding.FragmentSignupBinding
-import team05.watclass.viewmodel.SignupViewModel
+import team05.watclass.ui.signup.SignupViewModel
 
 class SignupFragment : Fragment() {
 

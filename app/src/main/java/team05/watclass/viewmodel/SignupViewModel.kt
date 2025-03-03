@@ -1,4 +1,4 @@
-package team05.watclass.viewmodel
+package team05.watclass.ui.signup
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
