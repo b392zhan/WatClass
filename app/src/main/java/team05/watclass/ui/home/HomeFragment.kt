@@ -10,21 +10,19 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.navigation.fragment.findNavController
 import team05.watclass.R
 import team05.watclass.databinding.FragmentHomeBinding
+import team05.watclass.viewmodel.CourseViewModel
 
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    // Existing HomeViewModel for user data (unchanged)
-    private val homeViewModel: HomeViewModel by viewModels()
-    // New CourseViewModel to load dummy courses
-    private val courseViewModel: CourseViewModel by viewModels()
+    // ViewModels
+    private val homeViewModel: HomeViewModel by viewModels()  // Loads user data
+    private val courseViewModel: CourseViewModel by viewModels()  // Loads courses from Firebase
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
 
@@ -35,7 +33,6 @@ class HomeFragment : Fragment() {
 
         // Set up RecyclerView for courses
         val courseAdapter = CourseListAdapter { course ->
-            // Navigate to Course Detail (here we simply pass the courseId via Bundle)
             val bundle = Bundle().apply {
                 putString("courseId", course.id)
             }
@@ -44,10 +41,15 @@ class HomeFragment : Fragment() {
         binding.recyclerCourses.layoutManager = LinearLayoutManager(context)
         binding.recyclerCourses.adapter = courseAdapter
 
-        // Load dummy courses (using a dummy user id)
-        courseViewModel.loadCourses("dummyUser")
-        courseViewModel.courses.observe(viewLifecycleOwner) { courses ->
-            courseAdapter.submitList(courses)
+        // Load user courses
+        courseViewModel.loadUserCourses()
+        courseViewModel.courses.observe(viewLifecycleOwner) { userCourses ->
+            courseAdapter.submitList(userCourses)
+        }
+
+        // Navigate to Add Course Page
+        binding.fabAddCourse.setOnClickListener {
+            findNavController().navigate(R.id.action_home_to_add_class)
         }
 
         return binding.root

@@ -46,11 +46,22 @@
         android:name="team05.watclass.ui.home.HomeFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home">
-        <!-- Action to navigate to Course Detail -->
+        <!-- Navigate to Course Detail -->
         <action
             android:id="@+id/action_home_to_courseDetail"
             app:destination="@id/navigation_courseDetail" />
+        <!-- Navigate to Add Class Page -->
+        <action
+            android:id="@+id/action_home_to_add_class"
+            app:destination="@id/navigation_add_class" />
     </fragment>
+
+    <!-- Add Class Fragment -->
+    <fragment
+        android:id="@+id/navigation_add_class"
+        android:name="team05.watclass.ui.addCourse.AddCourseFragment"
+        android:label="@string/title_add_course"
+        tools:layout="@layout/fragment_add_course"/>
 
     <!-- Calendar Fragment -->
     <fragment
@@ -69,7 +80,15 @@
         android:id="@+id/navigation_profile"
         android:name="team05.watclass.ui.profile.ProfileFragment"
         android:label="@string/title_profile"
-        tools:layout="@layout/fragment_profile" />
+        tools:layout="@layout/fragment_profile">
+
+        <!-- logout action: nav back to login and clears back stack -->
+        <action
+            android:id="@+id/action_profile_to_login"
+            app:destination="@id/navigation_login"
+            app:popUpTo="@id/navigation_home"
+            app:popUpToInclusive="true"/>
+    </fragment>
 
     <!-- Notifications Fragment -->
     <fragment

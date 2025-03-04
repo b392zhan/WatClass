@@ -9,4 +9,5 @@
     <string name="title_signup">Create Account</string>
     <string name="title_add_event">Add Event</string>
     <string name="title_course_detail">Course Detail</string>
+    <string name="title_add_course">Add New Course</string>
 </resources>
