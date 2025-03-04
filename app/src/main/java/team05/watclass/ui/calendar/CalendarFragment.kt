@@ -2,6 +2,7 @@ package team05.watclass.ui.calendar
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +18,14 @@ import team05.watclass.databinding.FragmentCalendarBinding
 import team05.watclass.ui.calendar.adapter.MyCustomSimpleAdapter
 import team05.watclass.ui.calendar.adapter.MyEvent
 import java.util.Calendar
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import java.text.SimpleDateFormat
+import java.util.Locale
+import team05.watclass.network.CourseApiClient
 
 class CalendarFragment : Fragment() {
 
@@ -38,13 +47,139 @@ class CalendarFragment : Fragment() {
         setupNavigationButtons()
         observeFirebaseEvents()
         setupFabButton() // Add FAB button functionality
-        //addTestEventsIfFirstVisit() //add test
 
         return binding.root
     }
 
+    private fun fetchUserCourses() {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val coursesRef = FirebaseDatabase.getInstance().getReference("courses")
+
+        coursesRef.addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val courses = mutableListOf<Pair<String, String>>() // List of (subject, catalogNumber)
+
+                for (courseSnapshot in snapshot.children) {
+                    val courseId = courseSnapshot.child("courseId").getValue(String::class.java) ?: continue
+                    val members = courseSnapshot.child("members").children.mapNotNull { it.getValue(String::class.java) }
+
+                    if (members.contains(userId)) {
+                        val parts = courseId.split(" ")
+                        if (parts.size >= 2 && parts[1].length == 3) { // 确保 catalogNumber 是 3 位数
+                            val subject = parts[0]
+                            val catalogNumber = parts[1]
+                            courses.add(Pair(subject, catalogNumber))
+                        }
+                    }
+                }
+
+                if (courses.isNotEmpty()) {
+                    fetchCourseSchedules(courses)
+                } else {
+//                    Toast.makeText(requireContext(), "No enrolled courses found", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Toast.makeText(requireContext(), "Database error: ${error.message}", Toast.LENGTH_SHORT).show()
+            }
+        })
+    }
+
+    private fun fetchCourseSchedules(courses: List<Pair<String, String>>) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val termCode = "1251"
+
+            for ((subject, catalogNumber) in courses) {
+                val jsonResponse = CourseApiClient.fetchCourseSchedule(termCode, subject, catalogNumber)
+                if (jsonResponse != null) {
+                    val courseEvents = parseCourseSchedule(jsonResponse, subject, catalogNumber)
+                    withContext(Dispatchers.Main) {
+                        events.addAll(courseEvents)
+                        adapter.submitList(events)
+                    }
+                } else {
+                    Log.e("API_ERROR", "Failed to fetch course: $subject $catalogNumber")
+                }
+            }
+        }
+    }
+
+
+    private fun parseCourseSchedule(jsonArray: JSONArray,subject: String, catalogNumber: String): List<MyEvent> {
+        val eventsList = mutableListOf<MyEvent>()
+
+        for (i in 0 until jsonArray.length()) {
+            val course = jsonArray.getJSONObject(i)
+
+            if (!course.has("classSection") || course.getInt("classSection") != 1) continue
+
+            val courseTitle = "$subject $catalogNumber ${course.getString("courseComponent")}"
+            val scheduleArray = course.getJSONArray("scheduleData")
+
+            for (j in 0 until scheduleArray.length()) {
+                val schedule = scheduleArray.getJSONObject(j)
+
+                val startDate = schedule.getString("scheduleStartDate").substring(0, 10)
+                val endDate = schedule.getString("scheduleEndDate").substring(0, 10)
+                val startTime = schedule.getString("classMeetingStartTime").substring(11, 16)
+                val endTime = schedule.getString("classMeetingEndTime").substring(11, 16)
+                val days = schedule.getString("classMeetingDayPatternCode")
+
+                val eventStartMillisList = convertToMillisList(startDate, endDate, days, startTime)
+                val eventEndMillisList = convertToMillisList(startDate, endDate, days, endTime)
+
+                for (k in eventStartMillisList.indices) {
+                    val event = MyEvent(
+                        id = (courseTitle + startTime + days).hashCode().toLong(),
+                        title = courseTitle,
+                        type = "class",
+                        startTime = eventStartMillisList[k],
+                        endTime = eventEndMillisList[k],
+                        note = "From API"
+                    )
+                    eventsList.add(event)
+                }
+            }
+        }
+        return eventsList
+    }
+
+    private fun convertToMillisList(startDate: String, endDate: String, days: String, time: String): List<Long> {
+        val sdfDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        val sdfTime = SimpleDateFormat("HH:mm", Locale.getDefault())
+        val calendar = Calendar.getInstance()
+
+        val startDateMillis = sdfDate.parse(startDate)?.time ?: return emptyList()
+        val endDateMillis = sdfDate.parse(endDate)?.time ?: return emptyList()
+
+        val timeDate = sdfTime.parse(time) ?: return emptyList()
+        val dayMapping = mapOf(
+            'M' to Calendar.MONDAY,
+            'T' to Calendar.TUESDAY,
+            'W' to Calendar.WEDNESDAY,
+            'R' to Calendar.THURSDAY,
+            'F' to Calendar.FRIDAY
+        )
+
+        val millisList = mutableListOf<Long>()
+        calendar.timeInMillis = startDateMillis
+
+        while (calendar.timeInMillis <= endDateMillis) {
+            if (days.contains(dayMapping.entries.find { it.value == calendar.get(Calendar.DAY_OF_WEEK) }?.key ?: ' ')) {
+                val eventTime = Calendar.getInstance()
+                eventTime.timeInMillis = calendar.timeInMillis
+                eventTime.set(Calendar.HOUR_OF_DAY, timeDate.hours)
+                eventTime.set(Calendar.MINUTE, timeDate.minutes)
+                eventTime.set(Calendar.SECOND, 0)
+                millisList.add(eventTime.timeInMillis)
+            }
+            calendar.add(Calendar.DAY_OF_MONTH, 1)
+        }
+        return millisList
+    }
+
     private fun setupFabButton() {
-        //binding.fabAddEvent.visibility = View.VISIBLE // Force visibility
         binding.fabAddEvent.bringToFront()
         binding.fabAddEvent.setOnClickListener {
             //Toast.makeText(requireContext(), "FAB Clicked", Toast.LENGTH_SHORT).show()
@@ -94,6 +229,7 @@ class CalendarFragment : Fragment() {
                             events.add(event)
                         }
                     }
+                    fetchUserCourses() // rendering courses
                     adapter.submitList(events)
                 }
 

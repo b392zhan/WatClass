@@ -50,7 +50,7 @@ class AddeventFragment : Fragment() {
     }
 
     private fun setupEventTypeSpinner() {
-        val eventTypes = arrayOf("*Select Type*","Meeting", "Assignment", "Class", "Other")
+        val eventTypes = arrayOf("*Select Type*","Meeting", "Assignment", "Other")
         val adapter = ArrayAdapter(requireContext(), R.layout.simple_spinner_dropdown_item, eventTypes)
         eventTypeSpinner.adapter = adapter
 

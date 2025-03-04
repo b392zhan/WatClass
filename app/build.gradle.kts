@@ -52,6 +52,7 @@ dependencies {
     implementation(libs.androidx.navigation.ui.ktx)
     implementation("com.github.thellmund:android-week-view:5.3.2")
     implementation("com.google.android.material:material:1.10.0")
+    implementation ("com.squareup.okhttp3:okhttp:4.9.3")
     implementation(libs.firebase.auth.ktx)
 //    implementation(libs.firebase.database)
 //    implementation(libs.firebase.auth)
