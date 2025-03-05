@@ -108,11 +108,30 @@ class CalendarFragment : Fragment() {
 
     private fun parseCourseSchedule(jsonArray: JSONArray,subject: String, catalogNumber: String): List<MyEvent> {
         val eventsList = mutableListOf<MyEvent>()
+        var tut_section = 0
+        var lab_section = 0
 
         for (i in 0 until jsonArray.length()) {
             val course = jsonArray.getJSONObject(i)
+            if(course.has("courseComponent") && course.getString("courseComponent") == "TUT"){
+                if(tut_section == 0){
+                    tut_section = course.getInt("classSection")
+                }
+            }
 
-            if (!course.has("classSection") || course.getInt("classSection") != 1) continue
+            if(course.has("courseComponent") && course.getString("courseComponent") == "LAB"){
+                if(lab_section == 0){
+                    lab_section = course.getInt("classSection")
+                }
+            }
+
+            if (!course.has("classSection")){
+                continue
+            }else if (course.getInt("classSection") != 1 && course.getInt("classSection") != tut_section
+                && course.getInt("classSection") != lab_section){
+                continue
+
+            }
 
             val courseTitle = "$subject $catalogNumber ${course.getString("courseComponent")}"
             val scheduleArray = course.getJSONArray("scheduleData")
