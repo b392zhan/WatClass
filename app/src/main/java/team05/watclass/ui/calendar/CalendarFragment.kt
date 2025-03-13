@@ -48,6 +48,12 @@ class CalendarFragment : Fragment() {
         observeFirebaseEvents()
         setupFabButton() // Add FAB button functionality
 
+
+        val refreshNeeded = arguments?.getBoolean("refresh_calendar", false) ?: false
+        if (refreshNeeded) {
+            binding.weekView.invalidate() // refresh UI
+        }
+
         return binding.root
     }
 
@@ -201,7 +207,6 @@ class CalendarFragment : Fragment() {
     private fun setupFabButton() {
         binding.fabAddEvent.bringToFront()
         binding.fabAddEvent.setOnClickListener {
-            //Toast.makeText(requireContext(), "FAB Clicked", Toast.LENGTH_SHORT).show()
             findNavController().navigate(R.id.action_calendar_to_add_event)
         }
     }
@@ -272,7 +277,6 @@ class CalendarFragment : Fragment() {
             .show()
     }
 
-    // 从 Firebase 删除事件
     private fun deleteEventFromFirebase(event: MyEvent) {
         val userId = FirebaseAuth.getInstance().currentUser?.uid
         if (userId != null) {

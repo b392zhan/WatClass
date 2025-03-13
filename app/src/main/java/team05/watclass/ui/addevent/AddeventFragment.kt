@@ -13,6 +13,7 @@ import android.widget.Spinner
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.findNavController
 import team05.watclass.databinding.FragmentAddeventBinding
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -113,7 +114,11 @@ class AddeventFragment : Fragment() {
             eventsRef.child(eventId).setValue(newEvent)
                 .addOnSuccessListener {
                     Toast.makeText(requireContext(), "Event added successfully!", Toast.LENGTH_SHORT).show()
-                    requireActivity().onBackPressed()  // 返回 CalendarFragment
+                    val navController = findNavController()
+                    val bundle = Bundle().apply {
+                        putBoolean("refresh_calendar", true) // pass true，tell CalendarFragment refresh
+                    }
+                    navController.navigate(team05.watclass.R.id.action_add_event_to_calendar, bundle)
                 }
                 .addOnFailureListener {
                     Toast.makeText(requireContext(), "Failed to add event", Toast.LENGTH_SHORT).show()
