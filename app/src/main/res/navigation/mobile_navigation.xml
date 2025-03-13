@@ -97,12 +97,18 @@
         android:label="@string/title_notifications"
         tools:layout="@layout/fragment_notifications" />
 
-    <!-- Add Event Fragment (Optional) -->
+    <!-- Add Event Fragment -->
     <fragment
         android:id="@+id/navigation_add_event"
         android:name="team05.watclass.ui.addevent.AddeventFragment"
         android:label="@string/title_add_event"
-        tools:layout="@layout/fragment_addevent" />
+        tools:layout="@layout/fragment_addevent">
+
+        <!-- move to CalendarFragment -->
+        <action
+            android:id="@+id/action_add_event_to_calendar"
+            app:destination="@id/navigation_calendar"/>
+    </fragment>
 
     <!-- Course Detail Fragment -->
     <fragment

@@ -1,6 +1,8 @@
 package team05.watclass.ui.calendar
 
+import android.app.AlertDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +18,14 @@ import team05.watclass.databinding.FragmentCalendarBinding
 import team05.watclass.ui.calendar.adapter.MyCustomSimpleAdapter
 import team05.watclass.ui.calendar.adapter.MyEvent
 import java.util.Calendar
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import java.text.SimpleDateFormat
+import java.util.Locale
+import team05.watclass.network.CourseApiClient
 
 class CalendarFragment : Fragment() {
 
@@ -37,16 +47,166 @@ class CalendarFragment : Fragment() {
         setupNavigationButtons()
         observeFirebaseEvents()
         setupFabButton() // Add FAB button functionality
-        //addTestEventsIfFirstVisit() //add test
+
+
+        val refreshNeeded = arguments?.getBoolean("refresh_calendar", false) ?: false
+        if (refreshNeeded) {
+            binding.weekView.invalidate() // refresh UI
+        }
 
         return binding.root
     }
 
+    private fun fetchUserCourses() {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val coursesRef = FirebaseDatabase.getInstance().getReference("courses")
+
+        coursesRef.addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val courses = mutableListOf<Pair<String, String>>() // List of (subject, catalogNumber)
+
+                for (courseSnapshot in snapshot.children) {
+                    val courseId = courseSnapshot.child("courseId").getValue(String::class.java) ?: continue
+                    val members = courseSnapshot.child("members").children.mapNotNull { it.getValue(String::class.java) }
+
+                    if (members.contains(userId)) {
+                        val parts = courseId.split(" ")
+                        if (parts.size >= 2 && parts[1].length == 3) { // 确保 catalogNumber 是 3 位数
+                            val subject = parts[0]
+                            val catalogNumber = parts[1]
+                            courses.add(Pair(subject, catalogNumber))
+                        }
+                    }
+                }
+
+                if (courses.isNotEmpty()) {
+                    fetchCourseSchedules(courses)
+                } else {
+//                    Toast.makeText(requireContext(), "No enrolled courses found", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Toast.makeText(requireContext(), "Database error: ${error.message}", Toast.LENGTH_SHORT).show()
+            }
+        })
+    }
+
+    private fun fetchCourseSchedules(courses: List<Pair<String, String>>) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val termCode = "1251"
+
+            for ((subject, catalogNumber) in courses) {
+                val jsonResponse = CourseApiClient.fetchCourseSchedule(termCode, subject, catalogNumber)
+                if (jsonResponse != null) {
+                    val courseEvents = parseCourseSchedule(jsonResponse, subject, catalogNumber)
+                    withContext(Dispatchers.Main) {
+                        events.addAll(courseEvents)
+                        adapter.submitList(events)
+                    }
+                } else {
+                    Log.e("API_ERROR", "Failed to fetch course: $subject $catalogNumber")
+                }
+            }
+        }
+    }
+
+
+    private fun parseCourseSchedule(jsonArray: JSONArray,subject: String, catalogNumber: String): List<MyEvent> {
+        val eventsList = mutableListOf<MyEvent>()
+        var tut_section = 0
+        var lab_section = 0
+
+        for (i in 0 until jsonArray.length()) {
+            val course = jsonArray.getJSONObject(i)
+            if(course.has("courseComponent") && course.getString("courseComponent") == "TUT"){
+                if(tut_section == 0){
+                    tut_section = course.getInt("classSection")
+                }
+            }
+
+            if(course.has("courseComponent") && course.getString("courseComponent") == "LAB"){
+                if(lab_section == 0){
+                    lab_section = course.getInt("classSection")
+                }
+            }
+
+            if (!course.has("classSection")){
+                continue
+            }else if (course.getInt("classSection") != 1 && course.getInt("classSection") != tut_section
+                && course.getInt("classSection") != lab_section){
+                continue
+
+            }
+
+            val courseTitle = "$subject $catalogNumber ${course.getString("courseComponent")}"
+            val scheduleArray = course.getJSONArray("scheduleData")
+
+            for (j in 0 until scheduleArray.length()) {
+                val schedule = scheduleArray.getJSONObject(j)
+
+                val startDate = schedule.getString("scheduleStartDate").substring(0, 10)
+                val endDate = schedule.getString("scheduleEndDate").substring(0, 10)
+                val startTime = schedule.getString("classMeetingStartTime").substring(11, 16)
+                val endTime = schedule.getString("classMeetingEndTime").substring(11, 16)
+                val days = schedule.getString("classMeetingDayPatternCode")
+
+                val eventStartMillisList = convertToMillisList(startDate, endDate, days, startTime)
+                val eventEndMillisList = convertToMillisList(startDate, endDate, days, endTime)
+
+                for (k in eventStartMillisList.indices) {
+                    val event = MyEvent(
+                        id = (courseTitle + startTime + days).hashCode().toLong(),
+                        title = courseTitle,
+                        type = "class",
+                        startTime = eventStartMillisList[k],
+                        endTime = eventEndMillisList[k],
+                        note = "From API"
+                    )
+                    eventsList.add(event)
+                }
+            }
+        }
+        return eventsList
+    }
+
+    private fun convertToMillisList(startDate: String, endDate: String, days: String, time: String): List<Long> {
+        val sdfDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        val sdfTime = SimpleDateFormat("HH:mm", Locale.getDefault())
+        val calendar = Calendar.getInstance()
+
+        val startDateMillis = sdfDate.parse(startDate)?.time ?: return emptyList()
+        val endDateMillis = sdfDate.parse(endDate)?.time ?: return emptyList()
+
+        val timeDate = sdfTime.parse(time) ?: return emptyList()
+        val dayMapping = mapOf(
+            'M' to Calendar.MONDAY,
+            'T' to Calendar.TUESDAY,
+            'W' to Calendar.WEDNESDAY,
+            'R' to Calendar.THURSDAY,
+            'F' to Calendar.FRIDAY
+        )
+
+        val millisList = mutableListOf<Long>()
+        calendar.timeInMillis = startDateMillis
+
+        while (calendar.timeInMillis <= endDateMillis) {
+            if (days.contains(dayMapping.entries.find { it.value == calendar.get(Calendar.DAY_OF_WEEK) }?.key ?: ' ')) {
+                val eventTime = Calendar.getInstance()
+                eventTime.timeInMillis = calendar.timeInMillis
+                eventTime.set(Calendar.HOUR_OF_DAY, timeDate.hours)
+                eventTime.set(Calendar.MINUTE, timeDate.minutes)
+                eventTime.set(Calendar.SECOND, 0)
+                millisList.add(eventTime.timeInMillis)
+            }
+            calendar.add(Calendar.DAY_OF_MONTH, 1)
+        }
+        return millisList
+    }
+
     private fun setupFabButton() {
-        //binding.fabAddEvent.visibility = View.VISIBLE // Force visibility
         binding.fabAddEvent.bringToFront()
         binding.fabAddEvent.setOnClickListener {
-            //Toast.makeText(requireContext(), "FAB Clicked", Toast.LENGTH_SHORT).show()
             findNavController().navigate(R.id.action_calendar_to_add_event)
         }
     }
@@ -59,6 +219,10 @@ class CalendarFragment : Fragment() {
 
         adapter.onEventClick = { event, _ ->
             Toast.makeText(requireContext(), "Clicked: ${event.title}", Toast.LENGTH_SHORT).show()
+        }
+
+        adapter.onEventLongClick = { event ->
+            showDeleteConfirmationDialog(event)
         }
     }
 
@@ -89,6 +253,7 @@ class CalendarFragment : Fragment() {
                             events.add(event)
                         }
                     }
+                    fetchUserCourses() // rendering courses
                     adapter.submitList(events)
                 }
 
@@ -101,96 +266,40 @@ class CalendarFragment : Fragment() {
         }
     }
 
-    // Not sure if we need this
-    private fun addTestEventsIfFirstVisit() {
-        val userId = FirebaseAuth.getInstance().currentUser?.uid
-        if (userId != null) {
-            val userEventsRef = FirebaseDatabase.getInstance().getReference("events/$userId")
-
-            userEventsRef.get().addOnSuccessListener { snapshot ->
-                if (!snapshot.exists()) {
-                    val testEvent1 = MyEvent(
-                        id = 1L,
-                        title = "Test Class 1",
-                        type = "class",
-                        startTime = Calendar.getInstance().apply {
-                            add(Calendar.DAY_OF_MONTH, 0)
-                            set(Calendar.HOUR_OF_DAY, 10)
-                            set(Calendar.MINUTE, 0)
-                        }.timeInMillis,
-                        endTime = Calendar.getInstance().apply {
-                            add(Calendar.DAY_OF_MONTH, 0)
-                            set(Calendar.HOUR_OF_DAY, 11)
-                            set(Calendar.MINUTE, 0)
-                        }.timeInMillis
-                    )
-                    val testEvent2 = MyEvent(
-                        id = 2L,
-                        title = "Test Meeting",
-                        type = "meeting",
-                        startTime = Calendar.getInstance().apply {
-                            add(Calendar.DAY_OF_MONTH, 1)
-                            set(Calendar.HOUR_OF_DAY, 14)
-                            set(Calendar.MINUTE, 0)
-                        }.timeInMillis,
-                        endTime = Calendar.getInstance().apply {
-                            add(Calendar.DAY_OF_MONTH, 1)
-                            set(Calendar.HOUR_OF_DAY, 16)
-                            set(Calendar.MINUTE, 0)
-                        }.timeInMillis
-                    )
-                    val testEvent3 = MyEvent(
-                        id = 3L,
-                        title = "Test Class 2",
-                        type = "class",
-                        startTime = Calendar.getInstance().apply {
-                            add(Calendar.DAY_OF_MONTH, 2)
-                            set(Calendar.HOUR_OF_DAY, 10)
-                            set(Calendar.MINUTE, 0)
-                        }.timeInMillis,
-                        endTime = Calendar.getInstance().apply {
-                            add(Calendar.DAY_OF_MONTH, 2)
-                            set(Calendar.HOUR_OF_DAY, 11)
-                            set(Calendar.MINUTE, 0)
-                        }.timeInMillis
-                    )
-
-                    // test events
-                    userEventsRef.push().setValue(testEvent1)
-                    userEventsRef.push().setValue(testEvent2)
-                    userEventsRef.push().setValue(testEvent3)
-                }
+    private fun showDeleteConfirmationDialog(event: MyEvent) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Delete Event")
+            .setMessage("Are you sure you want to delete this event?")
+            .setPositiveButton("Delete") { _, _ ->
+                deleteEventFromFirebase(event)
             }
-        }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
-    private fun deleteAllEvents() {
+
+    private fun deleteEventFromFirebase(event: MyEvent) {
         val userId = FirebaseAuth.getInstance().currentUser?.uid
         if (userId != null) {
             val userEventsRef = FirebaseDatabase.getInstance().getReference("events/$userId")
-            userEventsRef.removeValue()
-                .addOnSuccessListener {
-                    if (isAdded) {
-                        Toast.makeText(
-                            requireContext(),
-                            "All events deleted successfully!",
-                            Toast.LENGTH_SHORT
-                        ).show()
+
+            userEventsRef.orderByChild("id").equalTo(event.id.toDouble()).get()
+                .addOnSuccessListener { snapshot ->
+                    for (child in snapshot.children) {
+                        child.ref.removeValue().addOnSuccessListener {
+                            Toast.makeText(requireContext(), "Event deleted", Toast.LENGTH_SHORT).show()
+                        }.addOnFailureListener {
+                            Toast.makeText(requireContext(), "Failed to delete event", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
-                .addOnFailureListener { e ->
-                    if (isAdded) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Failed to delete events: ${e.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+                .addOnFailureListener {
+                    Toast.makeText(requireContext(), "Error deleting event", Toast.LENGTH_SHORT).show()
                 }
         }
     }
+
     override fun onStop() {
         super.onStop()
-        deleteAllEvents()
     }
 
 

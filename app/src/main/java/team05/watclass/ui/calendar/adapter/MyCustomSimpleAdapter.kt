@@ -11,6 +11,7 @@ import android.graphics.Color
 class MyCustomSimpleAdapter : WeekView.SimpleAdapter<MyEvent>() {
 
     var onEventClick: ((MyEvent, RectF?) -> Unit)? = null
+    var onEventLongClick: ((MyEvent) -> Unit)? = null
 
     override fun onCreateEntity(item: MyEvent): WeekViewEntity {
 
@@ -38,4 +39,9 @@ class MyCustomSimpleAdapter : WeekView.SimpleAdapter<MyEvent>() {
     override fun onEventClick(data: MyEvent, bounds: RectF) {
         onEventClick?.invoke(data, bounds)
     }
+
+    override fun onEventLongClick(data: MyEvent, bounds: RectF) {  // 处理长按
+        onEventLongClick?.invoke(data)
+    }
+
 }
