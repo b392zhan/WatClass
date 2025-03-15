@@ -11,6 +11,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
@@ -18,11 +19,14 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import team05.watclass.databinding.ActivityMainBinding
+import team05.watclass.ui.notifications.NotificationViewModel
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+    private lateinit var notificationViewModel: NotificationViewModel
+    private var menu: Menu? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,7 +36,14 @@ class MainActivity : AppCompatActivity() {
 
         val navView: BottomNavigationView = binding.navView
 
-        // check NavHostFragment
+        notificationViewModel = ViewModelProvider(this).get(NotificationViewModel::class.java)
+
+        notificationViewModel.notificationCount.observe(this) { count ->
+            updateNotificationIcon(count)
+        }
+
+        notificationViewModel.checkUpcomingEvents()
+
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main) as? NavHostFragment
                 ?: throw IllegalStateException("NavHostFragment not found!")
@@ -95,7 +106,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.top_app_bar_menu, menu)
+        this.menu = menu
+
+        notificationViewModel.notificationCount.value?.let { count ->
+            updateNotificationIcon(count)
+        }
+
         return true
+    }
+
+    private fun updateNotificationIcon(count: Int) {
+        val menuItem = menu?.findItem(R.id.action_notifications)
+        menuItem?.icon = if (count > 0) {
+            ContextCompat.getDrawable(this, R.drawable.bell_badge)
+        } else {
+            ContextCompat.getDrawable(this, R.drawable.ic_notifications_black_24dp)
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

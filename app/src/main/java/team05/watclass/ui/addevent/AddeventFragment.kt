@@ -21,6 +21,7 @@ import java.util.Locale
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import team05.watclass.ui.calendar.adapter.MyEvent
+import java.util.TimeZone
 
 class AddeventFragment : Fragment() {
 
@@ -98,7 +99,9 @@ class AddeventFragment : Fragment() {
             val eventsRef = FirebaseDatabase.getInstance().getReference("events/$userId")
             val eventId = eventsRef.push().key ?: return
 
-            val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+            val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).apply {
+                timeZone = TimeZone.getDefault() // ✅ 强制使用设备本地时区（EST 或 GMT）
+            }
             val startMillis = sdf.parse("$startDate $startTime")?.time ?: return
             val endMillis = sdf.parse("$endDate $endTime")?.time ?: return
 
