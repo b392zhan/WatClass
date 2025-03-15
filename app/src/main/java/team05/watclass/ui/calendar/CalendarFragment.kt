@@ -26,6 +26,7 @@ import org.json.JSONArray
 import java.text.SimpleDateFormat
 import java.util.Locale
 import team05.watclass.network.CourseApiClient
+import java.util.TimeZone
 
 class CalendarFragment : Fragment() {
 
@@ -171,9 +172,10 @@ class CalendarFragment : Fragment() {
     }
 
     private fun convertToMillisList(startDate: String, endDate: String, days: String, time: String): List<Long> {
-        val sdfDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-        val sdfTime = SimpleDateFormat("HH:mm", Locale.getDefault())
-        val calendar = Calendar.getInstance()
+        val localTimeZone = TimeZone.getDefault() // ✅ 使用设备的本地时区
+        val sdfDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply { timeZone = localTimeZone }
+        val sdfTime = SimpleDateFormat("HH:mm", Locale.getDefault()).apply { timeZone = localTimeZone }
+        val calendar = Calendar.getInstance(localTimeZone)
 
         val startDateMillis = sdfDate.parse(startDate)?.time ?: return emptyList()
         val endDateMillis = sdfDate.parse(endDate)?.time ?: return emptyList()
@@ -192,7 +194,7 @@ class CalendarFragment : Fragment() {
 
         while (calendar.timeInMillis <= endDateMillis) {
             if (days.contains(dayMapping.entries.find { it.value == calendar.get(Calendar.DAY_OF_WEEK) }?.key ?: ' ')) {
-                val eventTime = Calendar.getInstance()
+                val eventTime = Calendar.getInstance(localTimeZone)
                 eventTime.timeInMillis = calendar.timeInMillis
                 eventTime.set(Calendar.HOUR_OF_DAY, timeDate.hours)
                 eventTime.set(Calendar.MINUTE, timeDate.minutes)

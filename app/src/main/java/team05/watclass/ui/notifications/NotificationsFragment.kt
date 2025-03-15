@@ -60,7 +60,8 @@ class NotificationsFragment : Fragment() {
             override fun onDataChange(snapshot: DataSnapshot) {
                 notificationList.clear()
 
-                val currentTime = System.currentTimeMillis() - (4 * 60 * 60 * 1000)
+                val androidTimeZone = TimeZone.getDefault() // ✅ 获取虚拟机的时区
+                val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
                 val futureTime = currentTime + (15 * 60 * 1000)
 
                 for (eventSnapshot in snapshot.children) {

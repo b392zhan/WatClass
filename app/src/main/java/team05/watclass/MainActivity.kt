@@ -42,6 +42,8 @@ class MainActivity : AppCompatActivity() {
             updateNotificationIcon(count)
         }
 
+        notificationViewModel.checkUpcomingEvents()
+
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main) as? NavHostFragment
                 ?: throw IllegalStateException("NavHostFragment not found!")

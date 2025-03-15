@@ -8,6 +8,8 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import team05.watclass.R
+import java.util.Calendar
+import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
 data class NotificationItem(val title: String, val startTime: Long)
@@ -29,7 +31,8 @@ class NotificationsAdapter(private val notifications: List<NotificationItem>) :
         }
 
         private fun updateDueTime(startTime: Long) {
-            val currentTime = System.currentTimeMillis() - (4 * 60 * 60 * 1000)
+            val androidTimeZone = TimeZone.getDefault() // ✅ 获取虚拟机的时区
+            val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
             val timeDiff = startTime - currentTime
             val minutesRemaining = TimeUnit.MILLISECONDS.toMinutes(timeDiff)
 

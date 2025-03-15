@@ -7,6 +7,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
+import java.util.Calendar
+import java.util.TimeZone
 
 class NotificationViewModel : ViewModel() {
 
@@ -14,7 +16,7 @@ class NotificationViewModel : ViewModel() {
     val notificationCount: LiveData<Int> get() = _notificationCount
 
     private val handler = Handler(Looper.getMainLooper())
-    private val refreshInterval = 60 * 1000L
+    private val refreshInterval = 30 * 1000L
     private val database = FirebaseDatabase.getInstance().getReference("events")
 
     init {
@@ -31,11 +33,12 @@ class NotificationViewModel : ViewModel() {
         handler.postDelayed(runnable, refreshInterval)
     }
 
-    private fun checkUpcomingEvents() {
+    fun checkUpcomingEvents() {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
 
         database.child(userId).get().addOnSuccessListener { snapshot ->
-            val currentTime = System.currentTimeMillis() - (4 * 60 * 60 * 1000)
+            val androidTimeZone = TimeZone.getDefault() // ✅ 获取虚拟机的时区
+            val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
             val futureTime = currentTime + (15 * 60 * 1000)
 
             var count = 0
