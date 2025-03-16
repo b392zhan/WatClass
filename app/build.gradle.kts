@@ -66,4 +66,10 @@ dependencies {
     // Firebase lib
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-database")
+
+    implementation("com.google.firebase:firebase-storage:20.2.1") // Firebase Storage
+    implementation("com.github.dhaval2404:imagepicker:2.1")      // Image Picker Library
+
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+    annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
 }
