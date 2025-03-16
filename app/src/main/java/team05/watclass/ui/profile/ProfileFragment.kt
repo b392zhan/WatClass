@@ -53,17 +53,6 @@ class ProfileFragment : Fragment() {
             }
         }
 
-//        // Observe profile image URI
-//        profileViewModel.profileImageUri.observe(viewLifecycleOwner) { imageUri ->
-//            if (imageUri != null) {
-//                Glide.with(this).load(imageUri).into(binding.ivProfilePic)
-//            } else {
-//                // Load default image if no image is set
-//                // binding.ivProfilePic.setImageResource(R.drawable.default_profile)
-//                binding.ivProfilePic.setImageResource(android.R.drawable.ic_menu_myplaces)
-//            }
-//        }
-
         // Observe profile image URI
         profileViewModel.profileImageUri.observe(viewLifecycleOwner) { imageUri ->
             if (imageUri != null) {
@@ -73,7 +62,8 @@ class ProfileFragment : Fragment() {
                     .into(binding.ivProfilePic)
             } else {
                 Glide.with(this)
-                    .load(android.R.drawable.ic_menu_myplaces)
+                    //.load(android.R.drawable.ic_menu_myplaces)
+                    .load(R.drawable.ic_account)
                     .circleCrop()
                     .into(binding.ivProfilePic)
             }
