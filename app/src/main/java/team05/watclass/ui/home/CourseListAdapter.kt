@@ -22,6 +22,7 @@ class CourseListAdapter(private val onCourseClick: (Course) -> Unit) :
             // Use the camelCase properties from the binding class:
             binding.courseTitle.text = course.courseId
             binding.courseCode.text = course.courseName
+            binding.courseEndDate.text = course.endDate
             binding.root.setOnClickListener { onCourseClick(course) }
         }
     }
