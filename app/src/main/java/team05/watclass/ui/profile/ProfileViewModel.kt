@@ -72,12 +72,17 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             "user_prefs", Context.MODE_PRIVATE
         )
 
-        val imagePath = sharedPref.getString("${userId}_profile_image", null)
+        val imageUriString = sharedPref.getString("${userId}_profile_image", null)
 
-        if (imagePath != null) {
-            val file = File(imagePath)
-            if (file.exists()) {
-                _profileImageUri.value = Uri.fromFile(file)
+        if (imageUriString != null) {
+            try {
+                val uri = Uri.parse(imageUriString)
+                val file = File(uri.path ?: "")
+                if (file.exists()) {
+                    _profileImageUri.value = uri
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }
@@ -92,18 +97,17 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     fun updateProfileImage(imageUri: Uri) {
         val userId = auth.currentUser?.uid ?: return
-
-        // Save the URI to SharedPreferences
         val sharedPref = getApplication<Application>().getSharedPreferences(
             "user_prefs", Context.MODE_PRIVATE
         )
-
         with(sharedPref.edit()) {
-            putString("${userId}_profile_image", imageUri.path)
+            putString("${userId}_profile_image", imageUri.toString())
             apply()
         }
-
-        // Update the LiveData
+        com.bumptech.glide.Glide.get(getApplication()).clearMemory()
+        Thread {
+            com.bumptech.glide.Glide.get(getApplication()).clearDiskCache()
+        }.start()
         _profileImageUri.value = imageUri
     }
 

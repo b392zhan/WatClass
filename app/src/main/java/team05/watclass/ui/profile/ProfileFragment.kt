@@ -62,7 +62,6 @@ class ProfileFragment : Fragment() {
                     .into(binding.ivProfilePic)
             } else {
                 Glide.with(this)
-                    //.load(android.R.drawable.ic_menu_myplaces)
                     .load(R.drawable.ic_account)
                     .circleCrop()
                     .into(binding.ivProfilePic)
@@ -73,9 +72,9 @@ class ProfileFragment : Fragment() {
         binding.ivProfilePic.setOnClickListener {
             ImagePicker.with(this)
                 .cropSquare()
-                .compress(512) // Reduce image size
-                .galleryOnly() // Choose from gallery only
-                .maxResultSize(512, 512) // Set max resolution
+                .compress(512)
+                .galleryOnly()
+                .maxResultSize(512, 512)
                 .start()
         }
 
@@ -95,12 +94,9 @@ class ProfileFragment : Fragment() {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (resultCode == Activity.RESULT_OK && data != null) {
-            val uri: Uri = data.data!! // Selected image URI
-
-            // Save the image locally
+            val uri: Uri = data.data!!
             val localUri = saveImageLocally(uri)
 
-            // Update the ViewModel with the local URI
             profileViewModel.updateProfileImage(localUri)
         }
     }
@@ -110,10 +106,14 @@ class ProfileFragment : Fragment() {
         val userId = profileViewModel.getUserId() ?: "default_user"
 
         try {
-            // Create a file in the app's private directory
-            val outputFile = File(context.filesDir, "profile_${userId}.jpg")
+            val oldFile = File(context.filesDir, "profile_${userId}.jpg")
+            if (oldFile.exists()) {
+                oldFile.delete()
+            }
 
-            // Convert the URI to bitmap
+            val timestamp = System.currentTimeMillis()
+            val outputFile = File(context.filesDir, "profile_${userId}_$timestamp.jpg")
+
             val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri))
             } else {
@@ -121,25 +121,21 @@ class ProfileFragment : Fragment() {
                 MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
             }
 
-            // Compress the bitmap and save to file
             val outputStream = FileOutputStream(outputFile)
             bitmap.compress(Bitmap.CompressFormat.JPEG, 85, outputStream)
             outputStream.flush()
             outputStream.close()
 
-            // Save the file path to SharedPreferences
             val sharedPref = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
             with(sharedPref.edit()) {
                 putString("${userId}_profile_image", outputFile.absolutePath)
                 apply()
             }
-
-            // Return the URI of the saved file
             return Uri.fromFile(outputFile)
 
         } catch (e: IOException) {
             e.printStackTrace()
-            return uri // Return the original URI if saving fails
+            return uri
         }
     }
 
