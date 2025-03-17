@@ -54,37 +54,65 @@ class NotificationsFragment : Fragment() {
 
     private fun fetchNotifications() {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val userEventsRef = database.child(userId) // 用户个人事件
+        val coursesRef = FirebaseDatabase.getInstance().getReference("courses")
+        val courseEventsRef = FirebaseDatabase.getInstance().getReference("courseEvents")
 
+        notificationList.clear()
+        val androidTimeZone = TimeZone.getDefault()
+        val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
+        val futureTime = currentTime + (15 * 60 * 1000)
 
-        database.child(userId).addValueEventListener(object : ValueEventListener {
+        // 监听用户个人事件
+        userEventsRef.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                notificationList.clear()
-
-                val androidTimeZone = TimeZone.getDefault() // 获取虚拟机的时区
-                val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
-                val futureTime = currentTime + (15 * 60 * 1000)
-
                 for (eventSnapshot in snapshot.children) {
                     val startTime = eventSnapshot.child("startTime").getValue(Long::class.java) ?: continue
                     val title = eventSnapshot.child("title").getValue(String::class.java) ?: "Unknown"
-                    val note = eventSnapshot.child("note").getValue(String::class.java) ?: ""
 
-
-                    if (startTime in currentTime..(futureTime)) {
+                    if (startTime in currentTime..futureTime) {
                         notificationList.add(NotificationItem(title, startTime))
                     }
                 }
-
-
                 adapter.notifyDataSetChanged()
                 notificationViewModel.updateNotificationCount(notificationList.size)
             }
 
-            override fun onCancelled(error: DatabaseError) {
+            override fun onCancelled(error: DatabaseError) {}
+        })
 
+        //监听课程事件
+        courseEventsRef.addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                coursesRef.addListenerForSingleValueEvent(object : ValueEventListener {
+                    override fun onDataChange(courseSnapshot: DataSnapshot) {
+                        for (eventSnapshot in snapshot.children) {
+                            val courseId = eventSnapshot.child("courseId").getValue(String::class.java) ?: continue
+                            val startTime = eventSnapshot.child("startTime").getValue(Long::class.java) ?: continue
+                            val title = eventSnapshot.child("title").getValue(String::class.java) ?: "Unknown"
+
+                            val members = courseSnapshot.child("$courseId/members").children.mapNotNull {
+                                it.getValue(String::class.java)
+                            }
+
+                            if (userId in members && startTime in currentTime..futureTime) {
+                                Log.d("DEBUG", "Adding Course Event: $title")
+                                notificationList.add(NotificationItem(title, startTime))
+                            }
+                        }
+
+                        adapter.notifyDataSetChanged()
+                        notificationViewModel.updateNotificationCount(notificationList.size)
+                    }
+
+                    override fun onCancelled(error: DatabaseError) {}
+                })
             }
+
+            override fun onCancelled(error: DatabaseError) {}
         })
     }
+
 
 
     override fun onDestroyView() {

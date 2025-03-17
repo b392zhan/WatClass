@@ -35,13 +35,16 @@ class NotificationViewModel : ViewModel() {
 
     fun checkUpcomingEvents() {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val eventsRef = database.child(userId)
+        val coursesRef = FirebaseDatabase.getInstance().getReference("courses")
+        val courseEventsRef = FirebaseDatabase.getInstance().getReference("courseEvents")
+        val androidTimeZone = TimeZone.getDefault()
+        val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
+        val futureTime = currentTime + (15 * 60 * 1000)
 
-        database.child(userId).get().addOnSuccessListener { snapshot ->
-            val androidTimeZone = TimeZone.getDefault() // 获取虚拟机的时区
-            val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
-            val futureTime = currentTime + (15 * 60 * 1000)
+        var count = 0
 
-            var count = 0
+        eventsRef.get().addOnSuccessListener { snapshot ->
             for (eventSnapshot in snapshot.children) {
                 val startTime = eventSnapshot.child("startTime").getValue(Long::class.java) ?: continue
                 if (startTime in currentTime..futureTime) {
@@ -49,7 +52,24 @@ class NotificationViewModel : ViewModel() {
                 }
             }
 
-            updateNotificationCount(count)
+            courseEventsRef.get().addOnSuccessListener { courseEventsSnapshot ->
+                coursesRef.get().addOnSuccessListener { coursesSnapshot ->
+                    for (eventSnapshot in courseEventsSnapshot.children) {
+                        val courseId = eventSnapshot.child("courseId").getValue(String::class.java) ?: continue
+                        val startTime = eventSnapshot.child("startTime").getValue(Long::class.java) ?: continue
+
+                        val members = coursesSnapshot.child("$courseId/members").children.mapNotNull {
+                            it.getValue(String::class.java)
+                        }
+
+                        if (userId in members && startTime in currentTime..futureTime) {
+                            count++
+                        }
+                    }
+
+                    updateNotificationCount(count)
+                }
+            }
         }
     }
 

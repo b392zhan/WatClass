@@ -65,15 +65,21 @@ class AddCourseEventFragment : Fragment() {
     private fun createCourseEvent() {
         val name = binding.inputCourseEventName.text.toString()
         val note = binding.inputCourseEventNote.text.toString()
-        val startMillis = System.currentTimeMillis()
-        val endMillis = startMillis + 3600000
+        val startDate = binding.inputCourseStartDate.text.toString()
+        val startTime = binding.inputCourseStartTime.text.toString()
+        val endDate = binding.inputCourseEndDate.text.toString()
+        val endTime = binding.inputCourseEndTime.text.toString()
         val eventType = binding.spinnerCourseEventType.selectedItem.toString().lowercase(Locale.ROOT)
 
         if (courseId == null || name.isEmpty() || eventType == "*select type*") {
             Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show()
             return
         }
-
+        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).apply {
+            timeZone = TimeZone.getDefault()
+        }
+        val startMillis = sdf.parse("$startDate $startTime")?.time ?: return
+        val endMillis = sdf.parse("$endDate $endTime")?.time ?: return
         val database = FirebaseDatabase.getInstance().reference
         val eventId = database.child("courseEvents").push().key ?: return
         val newEvent = CourseEvent(eventId, name, note, startMillis, endMillis, eventType, courseId!!)
