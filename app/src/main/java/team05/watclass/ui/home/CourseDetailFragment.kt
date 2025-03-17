@@ -1,6 +1,7 @@
 package team05.watclass.ui.home
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,16 +16,19 @@ class CourseDetailFragment : Fragment() {
     private var _binding: FragmentCourseDetailBinding? = null
     private val binding get() = _binding!!
     private val courseViewModel: CourseViewModel by viewModels()
+    private var courseId: String? = null  // Store courseId
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = FragmentCourseDetailBinding.inflate(inflater, container, false)
 
-        // Setup ViewPager with Adapter
-        val pagerAdapter = CourseDetailPagerAdapter(this)
+        // Retrieve courseId from arguments
+        courseId = arguments?.getString("courseId")
+        Log.d("CourseDetailFragment", "Received courseId: $courseId") // debugging Log
+
+        // Pass courseId to ViewPager Adapter
+        val pagerAdapter = CourseDetailPagerAdapter(this, courseId)
         binding.viewPager.adapter = pagerAdapter
 
         // Link TabLayout with ViewPager2
