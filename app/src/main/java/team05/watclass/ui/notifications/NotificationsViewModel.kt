@@ -37,7 +37,7 @@ class NotificationViewModel : ViewModel() {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
 
         database.child(userId).get().addOnSuccessListener { snapshot ->
-            val androidTimeZone = TimeZone.getDefault() // ✅ 获取虚拟机的时区
+            val androidTimeZone = TimeZone.getDefault() // 获取虚拟机的时区
             val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
             val futureTime = currentTime + (15 * 60 * 1000)
 

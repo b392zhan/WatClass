@@ -68,7 +68,7 @@
             android:name="courseId"
             app:argType="string" />
 
-        <!-- ✅ Move navigation action here -->
+        <!-- Move navigation action here -->
         <action
             android:id="@+id/action_courseDetailFragment_to_addCourseEventFragment"
             app:destination="@id/navigation_add_course_event"/>
