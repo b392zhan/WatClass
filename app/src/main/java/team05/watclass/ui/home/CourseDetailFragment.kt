@@ -1,38 +1,45 @@
 package team05.watclass.ui.home
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.tabs.TabLayoutMediator
 import team05.watclass.databinding.FragmentCourseDetailBinding
+import team05.watclass.ui.home.courseDetail.CourseDetailPagerAdapter
 
 class CourseDetailFragment : Fragment() {
 
     private var _binding: FragmentCourseDetailBinding? = null
     private val binding get() = _binding!!
     private val courseViewModel: CourseViewModel by viewModels()
-    private lateinit var postingAdapter: PostingListAdapter
+    private var courseId: String? = null  // Store courseId
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = FragmentCourseDetailBinding.inflate(inflater, container, false)
 
-        postingAdapter = PostingListAdapter()
-        binding.recyclerViewPostings.layoutManager = LinearLayoutManager(context)
-        binding.recyclerViewPostings.adapter = postingAdapter
+        // Retrieve courseId from arguments
+        courseId = arguments?.getString("courseId")
+        Log.d("CourseDetailFragment", "Received courseId: $courseId") // debugging Log
 
-        // Retrieve the courseId manually from the Bundle:
-        val courseId = arguments?.getString("courseId") ?: ""
-        courseViewModel.loadPostings(courseId)
-        courseViewModel.postings.observe(viewLifecycleOwner) { postings ->
-            postingAdapter.submitList(postings)
-        }
+        // Pass courseId to ViewPager Adapter
+        val pagerAdapter = CourseDetailPagerAdapter(this, courseId)
+        binding.viewPager.adapter = pagerAdapter
+
+        // Link TabLayout with ViewPager2
+        TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
+            tab.text = when (position) {
+                0 -> "Home"
+                1 -> "Channel"
+                2 -> "Classmates"
+                else -> throw IllegalStateException("Unexpected position $position")
+            }
+        }.attach()
 
         return binding.root
     }
