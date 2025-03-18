@@ -2,11 +2,13 @@ package team05.watclass.ui.notifications
 
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
+import team05.watclass.model.CourseEvent
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -35,16 +37,15 @@ class NotificationViewModel : ViewModel() {
 
     fun checkUpcomingEvents() {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        val eventsRef = database.child(userId)
-        val coursesRef = FirebaseDatabase.getInstance().getReference("courses")
-        val courseEventsRef = FirebaseDatabase.getInstance().getReference("courseEvents")
         val androidTimeZone = TimeZone.getDefault()
         val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
         val futureTime = currentTime + (15 * 60 * 1000)
-
         var count = 0
 
-        eventsRef.get().addOnSuccessListener { snapshot ->
+        Log.d("NotificationViewModel", "Checking upcoming events for notifications...")
+
+        // 🔹 Check personal events
+        database.child("events").child(userId).get().addOnSuccessListener { snapshot ->
             for (eventSnapshot in snapshot.children) {
                 val startTime = eventSnapshot.child("startTime").getValue(Long::class.java) ?: continue
                 if (startTime in currentTime..futureTime) {
@@ -52,26 +53,58 @@ class NotificationViewModel : ViewModel() {
                 }
             }
 
-            courseEventsRef.get().addOnSuccessListener { courseEventsSnapshot ->
-                coursesRef.get().addOnSuccessListener { coursesSnapshot ->
-                    for (eventSnapshot in courseEventsSnapshot.children) {
-                        val courseId = eventSnapshot.child("courseId").getValue(String::class.java) ?: continue
-                        val startTime = eventSnapshot.child("startTime").getValue(Long::class.java) ?: continue
+            // 🔥 Check course events after personal events
+            checkCourseEvents(userId, count)
+        }
+    }
 
-                        val members = coursesSnapshot.child("$courseId/members").children.mapNotNull {
-                            it.getValue(String::class.java)
-                        }
+    // 🔹 Check enrolled course events
+    private fun checkCourseEvents(userId: String, currentCount: Int) {
+        val coursesRef = FirebaseDatabase.getInstance().getReference("courses")
 
-                        if (userId in members && startTime in currentTime..futureTime) {
-                            count++
-                        }
-                    }
+        coursesRef.get().addOnSuccessListener { courseSnapshot ->
+            val enrolledCourses = mutableListOf<String>()
 
-                    updateNotificationCount(count)
+            for (course in courseSnapshot.children) {
+                val members = course.child("members").children.mapNotNull { it.getValue(String::class.java) }
+                if (members.contains(userId)) {  // If user is in the course
+                    enrolledCourses.add(course.key ?: "")
                 }
+            }
+
+            Log.d("NotificationViewModel", "User is in courses: $enrolledCourses")
+
+            if (enrolledCourses.isNotEmpty()) {
+                fetchCourseEventNotifications(enrolledCourses, currentCount)
+            } else {
+                updateNotificationCount(currentCount)
             }
         }
     }
+
+    // 🔹 Fetch course event notifications
+    private fun fetchCourseEventNotifications(courseIds: List<String>, currentCount: Int) {
+        val courseEventsRef = FirebaseDatabase.getInstance().getReference("courseEvents")
+        val androidTimeZone = TimeZone.getDefault()
+        val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
+        val futureTime = currentTime + (15 * 60 * 1000)
+        var count = currentCount
+
+        courseEventsRef.get().addOnSuccessListener { snapshot ->
+            for (eventSnapshot in snapshot.children) {
+                val event = eventSnapshot.getValue(CourseEvent::class.java) ?: continue
+
+                if (event.courseId in courseIds && event.startTime in currentTime..futureTime) {
+                    count++
+                }
+            }
+
+            Log.d("NotificationViewModel", "Total upcoming notifications: $count")
+            updateNotificationCount(count)
+        }
+    }
+
+
 
     fun updateNotificationCount(count: Int) {
         _notificationCount.postValue(count)

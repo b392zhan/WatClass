@@ -65,21 +65,27 @@ class AddCourseEventFragment : Fragment() {
     private fun createCourseEvent() {
         val name = binding.inputCourseEventName.text.toString()
         val note = binding.inputCourseEventNote.text.toString()
-        val startDate = binding.inputCourseStartDate.text.toString()
-        val startTime = binding.inputCourseStartTime.text.toString()
-        val endDate = binding.inputCourseEndDate.text.toString()
-        val endTime = binding.inputCourseEndTime.text.toString()
         val eventType = binding.spinnerCourseEventType.selectedItem.toString().lowercase(Locale.ROOT)
 
         if (courseId == null || name.isEmpty() || eventType == "*select type*") {
             Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show()
             return
         }
-        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).apply {
-            timeZone = TimeZone.getDefault()
+
+        // Parse user input for start and end date/time
+        val startDateText = binding.inputCourseStartDate.text.toString()
+        val startTimeText = binding.inputCourseStartTime.text.toString()
+        val endDateText = binding.inputCourseEndDate.text.toString()
+        val endTimeText = binding.inputCourseEndTime.text.toString()
+
+        val startMillis = convertToMillis(startDateText, startTimeText)
+        val endMillis = convertToMillis(endDateText, endTimeText)
+
+        if (startMillis == null || endMillis == null) {
+            Toast.makeText(requireContext(), "Invalid date/time format", Toast.LENGTH_SHORT).show()
+            return
         }
-        val startMillis = sdf.parse("$startDate $startTime")?.time ?: return
-        val endMillis = sdf.parse("$endDate $endTime")?.time ?: return
+
         val database = FirebaseDatabase.getInstance().reference
         val eventId = database.child("courseEvents").push().key ?: return
         val newEvent = CourseEvent(eventId, name, note, startMillis, endMillis, eventType, courseId!!)
@@ -90,6 +96,18 @@ class AddCourseEventFragment : Fragment() {
                 findNavController().popBackStack()
             }
     }
+
+    private fun convertToMillis(dateStr: String, timeStr: String): Long? {
+        return try {
+            val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+            val fullDateStr = "$dateStr $timeStr"
+            sdf.parse(fullDateStr)?.time
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
