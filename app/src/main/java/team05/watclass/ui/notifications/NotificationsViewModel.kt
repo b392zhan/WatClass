@@ -44,8 +44,10 @@ class NotificationViewModel : ViewModel() {
 
         Log.d("NotificationViewModel", "Checking upcoming events for notifications...")
 
-        // 🔹 Check personal events
-        database.child("events").child(userId).get().addOnSuccessListener { snapshot ->
+        val personalEventsRef = FirebaseDatabase.getInstance().getReference("events").child(userId)
+
+        // 🔹 Check personal events (MyEvent)
+        personalEventsRef.get().addOnSuccessListener { snapshot ->
             for (eventSnapshot in snapshot.children) {
                 val startTime = eventSnapshot.child("startTime").getValue(Long::class.java) ?: continue
                 if (startTime in currentTime..futureTime) {
@@ -53,10 +55,11 @@ class NotificationViewModel : ViewModel() {
                 }
             }
 
-            // 🔥 Check course events after personal events
+            // 🔥 Check course events after MyEvent
             checkCourseEvents(userId, count)
         }
     }
+
 
     // 🔹 Check enrolled course events
     private fun checkCourseEvents(userId: String, currentCount: Int) {
@@ -99,10 +102,11 @@ class NotificationViewModel : ViewModel() {
                 }
             }
 
-            Log.d("NotificationViewModel", "Total upcoming notifications: $count")
+            Log.d("NotificationViewModel", "✅ Total upcoming notifications: $count")
             updateNotificationCount(count)
         }
     }
+
 
 
 

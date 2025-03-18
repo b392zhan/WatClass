@@ -55,34 +55,43 @@ class NotificationsFragment : Fragment() {
 
     private fun fetchNotifications() {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        notificationList.clear()
 
+        notificationList.clear()  // ✅ Clear list once at the start
         val androidTimeZone = TimeZone.getDefault()
         val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
         val futureTime = currentTime + (15 * 60 * 1000) // Next 15 minutes
 
         Log.d("NotificationsFragment", "Fetching notifications for user: $userId")
 
-        // 🔹 Fetch personal events from `events/{userId}`
-        database.child("events").child(userId).addListenerForSingleValueEvent(object : ValueEventListener {
+        val personalEventsRef = FirebaseDatabase.getInstance().getReference("events").child(userId)
+
+        // 🔹 Fetch personal events (MyEvent) from `events/{userId}`
+        personalEventsRef.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
+                val personalEvents = mutableListOf<NotificationItem>()
+
                 for (eventSnapshot in snapshot.children) {
                     val startTime = eventSnapshot.child("startTime").getValue(Long::class.java) ?: continue
                     val title = eventSnapshot.child("title").getValue(String::class.java) ?: "Unknown"
 
                     if (startTime in currentTime..futureTime) {
-                        notificationList.add(NotificationItem(title, startTime))
+                        personalEvents.add(NotificationItem(title, startTime))
                     }
                 }
-                Log.d("NotificationsFragment", "Personal events fetched: ${notificationList.size}")
-                fetchCourseEvents(userId) // 🔥 Fetch course events next
+
+                notificationList.addAll(personalEvents)  // ✅ Append MyEvent notifications
+                Log.d("NotificationsFragment", "✅ MyEvent notifications: ${personalEvents.size}")
+
+                fetchCourseEvents(userId)  // 🔥 Fetch course events after personal events
             }
 
             override fun onCancelled(error: DatabaseError) {
-                Log.e("NotificationsFragment", "Error loading personal events: ${error.message}")
+                Log.e("NotificationsFragment", "❌ Error loading MyEvent: ${error.message}")
             }
         })
     }
+
+
 
     // 🔹 Fetch Course Events from `courseEvents`
     private fun fetchCourseEvents(userId: String) {
@@ -125,29 +134,35 @@ class NotificationsFragment : Fragment() {
 
         courseEventsRef.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
+                val courseEvents = mutableListOf<NotificationItem>()
+
                 for (eventSnapshot in snapshot.children) {
                     val event = eventSnapshot.getValue(CourseEvent::class.java) ?: continue
 
                     if (event.courseId in courseIds && event.startTime in currentTime..futureTime) {
-                        notificationList.add(NotificationItem(event.title, event.startTime))
+                        courseEvents.add(NotificationItem(event.title, event.startTime))
                     }
                 }
 
-                Log.d("NotificationsFragment", "Course events fetched: ${notificationList.size}")
-                updateNotificationsUI()
+                notificationList.addAll(courseEvents)  // ✅ Append CourseEvent notifications
+                Log.d("NotificationsFragment", "✅ CourseEvent notifications: ${courseEvents.size}")
+
+                updateNotificationsUI()  // ✅ Update UI after fetching all event types
             }
 
             override fun onCancelled(error: DatabaseError) {
-                Log.e("NotificationsFragment", "Error loading course events: ${error.message}")
+                Log.e("NotificationsFragment", "❌ Error loading CourseEvent: ${error.message}")
             }
         })
     }
+
+
 
     // 🔹 Update UI and notification count
     private fun updateNotificationsUI() {
         adapter.notifyDataSetChanged()
         notificationViewModel.updateNotificationCount(notificationList.size)
-        Log.d("NotificationsFragment", "Notifications updated: ${notificationList.size}")
+        Log.d("NotificationsFragment", "✅ Notifications updated: ${notificationList.size}")
     }
 
 
