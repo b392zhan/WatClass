@@ -4,7 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import team05.watclass.databinding.ItemPostingBinding
-import team05.watclass.ui.home.models.Posting
+import team05.watclass.model.Posting
 
 class PostingListAdapter : RecyclerView.Adapter<PostingListAdapter.PostingViewHolder>() {
 
@@ -15,11 +15,12 @@ class PostingListAdapter : RecyclerView.Adapter<PostingListAdapter.PostingViewHo
         notifyDataSetChanged()
     }
 
-    inner class PostingViewHolder(val binding: ItemPostingBinding) :
+    inner class PostingViewHolder(private val binding: ItemPostingBinding) :
         RecyclerView.ViewHolder(binding.root) {
+
         fun bind(posting: Posting) {
             binding.postingContent.text = posting.content
-            // Optionally bind additional fields such as author.
+            // Optionally display authorId, timestamp, etc.
         }
     }
 
