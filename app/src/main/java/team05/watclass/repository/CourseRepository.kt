@@ -147,12 +147,14 @@ class CourseRepository {
     }
 
     /**
-     * Retrieve postings for a specific course in real time
+     * Retrieve postings for a specific course in real time,
+     * sorted by their "timestamp" field in ascending order.
      * courses/<courseId>/postings
      */
     fun getPostingsForCourse(courseId: String): LiveData<List<Posting>> {
         val postingsLiveData = MutableLiveData<List<Posting>>()
-        val postingsRef = database.child(courseId).child("postings")
+        // The change is here: we order by child "timestamp"
+        val postingsRef = database.child(courseId).child("postings").orderByChild("timestamp")
 
         postingsRef.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
