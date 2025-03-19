@@ -16,7 +16,10 @@ class HomeViewModel : ViewModel() {
     private val database: DatabaseReference = FirebaseDatabase.getInstance().getReference("users")
 
     init {
-        fetchUserName()
+        // fetch user name dynamically whenever auth state changes
+        auth.addAuthStateListener {
+            fetchUserName() // Refetch user data when user changes
+        }
     }
 
     private fun fetchUserName() {
@@ -26,7 +29,7 @@ class HomeViewModel : ViewModel() {
                 if (snapshot.exists()) {
                     val firstName = snapshot.child("firstName").value.toString()
                     val lastName = snapshot.child("lastName").value.toString()
-                    _userName.value = "$firstName $lastName"  // Update LiveData
+                    _userName.value = "$firstName $lastName"  // Update UI with new name
                 }
             }
         }

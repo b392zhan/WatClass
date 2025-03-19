@@ -11,6 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import team05.watclass.R
 import team05.watclass.databinding.FragmentSignupBinding
+import team05.watclass.model.User
 import team05.watclass.ui.signup.SignupViewModel
 
 class SignupFragment : Fragment() {
@@ -36,17 +37,20 @@ class SignupFragment : Fragment() {
             val lastName = binding.lastNameInput.text.toString().trim()
             val email = binding.emailInput.text.toString().trim()
             val password = binding.passwordInput.text.toString().trim()
+            val isInstructor = binding.checkboxInstructor.isChecked  // ✅ Check if user is signing up as instructor
 
             if (validateInput(firstName, lastName, email, password)) {
                 binding.btnCreateAccount.isEnabled = false
                 binding.btnCreateAccount.text = "Creating Account..."
-                signUpUser(firstName, lastName, email, password)
+                signUpUser(firstName, lastName, email, password, isInstructor)
             }
         }
     }
 
-    private fun signUpUser(firstName: String, lastName: String, email: String, password: String) {
-        viewModel.registerUser(firstName, lastName, email, password).observe(viewLifecycleOwner) { result ->
+    private fun signUpUser(firstName: String, lastName: String, email: String, password: String, isInstructor: Boolean) {
+        val userType = if (isInstructor) "instructor" else "student"  // ✅ Assign userType
+
+        viewModel.registerUser(firstName, lastName, email, password, userType).observe(viewLifecycleOwner) { result ->
             if (result.isSuccess) {
                 binding.btnCreateAccount.text = "Account Created!"
                 findNavController().navigate(R.id.navigation_home)

@@ -5,9 +5,14 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.tabs.TabLayoutMediator
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
 import team05.watclass.databinding.FragmentCourseDetailBinding
 import team05.watclass.ui.home.courseDetail.CourseDetailPagerAdapter
 
@@ -16,18 +21,21 @@ class CourseDetailFragment : Fragment() {
     private var _binding: FragmentCourseDetailBinding? = null
     private val binding get() = _binding!!
     private val courseViewModel: CourseViewModel by viewModels()
-    private var courseId: String? = null  // Store courseId
+    private var courseId: String? = null
+    private lateinit var database: DatabaseReference
+    private val userId = FirebaseAuth.getInstance().currentUser?.uid
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = FragmentCourseDetailBinding.inflate(inflater, container, false)
+        database = FirebaseDatabase.getInstance().reference
 
         // Retrieve courseId from arguments
         courseId = arguments?.getString("courseId")
-        Log.d("CourseDetailFragment", "Received courseId: $courseId") // debugging Log
+        Log.d("CourseDetailFragment", "Received courseId: $courseId")
 
-        // Pass courseId to ViewPager Adapter
+        // Set up ViewPager for course sections
         val pagerAdapter = CourseDetailPagerAdapter(this, courseId)
         binding.viewPager.adapter = pagerAdapter
 
@@ -41,8 +49,90 @@ class CourseDetailFragment : Fragment() {
             }
         }.attach()
 
+        // Handle Exit Course button
+        binding.btnExitCourse.setOnClickListener {
+            exitCourse()
+        }
+
         return binding.root
     }
+
+    private fun exitCourse() {
+        if (userId == null || courseId == null) {
+            Toast.makeText(requireContext(), "Error: Invalid user or course", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val courseRef = database.child("courses").child(courseId!!)
+        val membersRef = courseRef.child("members")
+
+        membersRef.get().addOnSuccessListener { snapshot ->
+            val membersList = snapshot.children.mapNotNull { it.getValue(String::class.java) }.toMutableList()
+
+            if (userId !in membersList) {
+                Toast.makeText(requireContext(), "You are not in this course", Toast.LENGTH_SHORT).show()
+                return@addOnSuccessListener
+            }
+
+            // Remove the user from the course
+            membersList.remove(userId)
+            membersRef.setValue(membersList).addOnSuccessListener {
+                Toast.makeText(requireContext(), "Successfully exited course", Toast.LENGTH_SHORT).show()
+
+                // 🔍 Check if any instructors are left
+                checkAndDeleteCourseIfNoInstructorsLeft()
+
+                // Navigate back to HomeFragment
+                findNavController().navigateUp()
+            }.addOnFailureListener {
+                Toast.makeText(requireContext(), "Failed to exit course", Toast.LENGTH_SHORT).show()
+            }
+        }.addOnFailureListener {
+            Toast.makeText(requireContext(), "Error retrieving course members", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun checkAndDeleteCourseIfNoInstructorsLeft() {
+        val membersRef = database.child("courses").child(courseId!!).child("members")
+
+        membersRef.get().addOnSuccessListener { snapshot ->
+            val membersList = snapshot.children.mapNotNull { it.getValue(String::class.java) }
+
+            // 🔍 Check if any instructor remains in the course
+            var hasInstructor = false
+            val userRef = database.child("users")
+
+            var processedCount = 0
+            if (membersList.isEmpty()) {
+                // If no members remain, delete the course immediately
+                deleteCourse()
+                return@addOnSuccessListener
+            }
+
+            for (memberId in membersList) {
+                userRef.child(memberId).child("userType").get().addOnSuccessListener { userSnapshot ->
+                    if (userSnapshot.getValue(String::class.java) == "instructor") {
+                        hasInstructor = true
+                    }
+
+                    processedCount++
+                    if (processedCount == membersList.size && !hasInstructor) {
+                        // No instructors left, delete the course
+                        deleteCourse()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun deleteCourse() {
+        database.child("courses").child(courseId!!).removeValue().addOnSuccessListener {
+            Toast.makeText(requireContext(), "Course deleted as no instructors remained", Toast.LENGTH_SHORT).show()
+        }.addOnFailureListener {
+            Toast.makeText(requireContext(), "Failed to delete course", Toast.LENGTH_SHORT).show()
+        }
+    }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
