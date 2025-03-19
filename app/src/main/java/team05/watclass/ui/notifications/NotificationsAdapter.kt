@@ -31,7 +31,7 @@ class NotificationsAdapter(private val notifications: List<NotificationItem>) :
         }
 
         private fun updateDueTime(startTime: Long) {
-            val androidTimeZone = TimeZone.getDefault() // ✅ 获取虚拟机的时区
+            val androidTimeZone = TimeZone.getDefault() // 获取虚拟机的时区
             val currentTime = Calendar.getInstance(androidTimeZone).timeInMillis
             val timeDiff = startTime - currentTime
             val minutesRemaining = TimeUnit.MILLISECONDS.toMinutes(timeDiff)

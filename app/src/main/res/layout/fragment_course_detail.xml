@@ -6,24 +6,54 @@
     android:layout_height="match_parent">
 
     <!-- Header for Course Detail -->
-    <TextView
-        android:id="@+id/courseDetailTitle"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:id="@+id/courseDetailTitleSection"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Course Detail"
-        android:textAppearance="?android:attr/textAppearanceLarge"
+        android:orientation="horizontal"
         android:padding="16dp"
+        android:gravity="center_vertical"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent">
 
-    <!-- RecyclerView for Postings -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerViewPostings"
+        <TextView
+            android:id="@+id/courseDetailTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Course Detail"
+            android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+        <!-- Exit Course Button -->
+        <Button
+            android:id="@+id/btnExitCourse"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Exit Course"
+            android:backgroundTint="@android:color/holo_red_dark"
+            android:textColor="@android:color/white"/>
+    </LinearLayout>
+
+    <!-- TabLayout for Navigation -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayout"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:tabIndicatorColor="@color/black"
+        app:tabTextColor="@color/black"
+        app:tabSelectedTextColor="@color/black"
+        app:layout_constraintTop_toBottomOf="@id/courseDetailTitleSection"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+
+    <!-- ViewPager2 for Swiping Between Fragments -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_margin="16dp"
-        app:layout_constraintTop_toBottomOf="@id/courseDetailTitle"
+        app:layout_constraintTop_toBottomOf="@id/tabLayout"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

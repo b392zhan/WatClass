@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import team05.watclass.model.CourseEvent
 import java.text.SimpleDateFormat
 import java.util.Locale
 import team05.watclass.network.CourseApiClient
@@ -64,26 +65,33 @@ class CalendarFragment : Fragment() {
 
         coursesRef.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                val courses = mutableListOf<Pair<String, String>>() // List of (subject, catalogNumber)
+                val enrolledCourses = mutableListOf<String>()
+                val apiCourses = mutableListOf<Pair<String, String>>() // API Course List
 
                 for (courseSnapshot in snapshot.children) {
-                    val courseId = courseSnapshot.child("courseId").getValue(String::class.java) ?: continue
+                    val courseId = courseSnapshot.key ?: continue
+                    val courseIdentifier = courseSnapshot.child("courseId").getValue(String::class.java) ?: continue
                     val members = courseSnapshot.child("members").children.mapNotNull { it.getValue(String::class.java) }
 
                     if (members.contains(userId)) {
-                        val parts = courseId.split(" ")
-                        if (parts.size >= 2 && parts[1].length == 3) { // 确保 catalogNumber 是 3 位数
+                        enrolledCourses.add(courseId)
+
+                        // Extract API subject and catalogNumber
+                        val parts = courseIdentifier.split(" ")
+                        if (parts.size >= 2 && parts[1].length == 3) {
                             val subject = parts[0]
                             val catalogNumber = parts[1]
-                            courses.add(Pair(subject, catalogNumber))
+                            apiCourses.add(Pair(subject, catalogNumber))
                         }
                     }
                 }
 
-                if (courses.isNotEmpty()) {
-                    fetchCourseSchedules(courses)
-                } else {
-//                    Toast.makeText(requireContext(), "No enrolled courses found", Toast.LENGTH_SHORT).show()
+                if (enrolledCourses.isNotEmpty()) {
+                    fetchCourseEvents(enrolledCourses) // Fetch Firebase course events
+                }
+
+                if (apiCourses.isNotEmpty()) {
+                    fetchCourseSchedules(apiCourses) // Fetch course lectures from API
                 }
             }
 
@@ -92,6 +100,54 @@ class CalendarFragment : Fragment() {
             }
         })
     }
+
+    private fun fetchCourseEvents(courseIds: List<String>) {
+        val database = FirebaseDatabase.getInstance().getReference("courseEvents")
+
+        for (courseId in courseIds) {
+            database.orderByChild("courseId").equalTo(courseId)
+                .addListenerForSingleValueEvent(object : ValueEventListener {
+                    override fun onDataChange(snapshot: DataSnapshot) {
+                        if (!snapshot.exists()) {
+                            Log.w("CalendarFragment", "No course events found for courseId: $courseId")
+                            return
+                        }
+
+                        for (childSnapshot in snapshot.children) {
+                            try {
+                                val courseEvent = childSnapshot.getValue(CourseEvent::class.java)
+                                if (courseEvent != null) {
+                                    // Convert CourseEvent → MyEvent for rendering
+                                    val myEvent = MyEvent(
+                                        id = courseEvent.id.hashCode().toLong(), // Ensure unique ID
+                                        title = courseEvent.title,
+                                        startTime = courseEvent.startTime,
+                                        endTime = courseEvent.endTime,
+                                        note = courseEvent.note,
+                                        type = courseEvent.type
+                                    )
+
+                                    Log.d("CalendarFragment", "Loaded course event: ${myEvent.title}")
+                                    events.add(myEvent) // Add to events list
+                                } else {
+                                    Log.e("CalendarFragment", "Error: CourseEvent is null!")
+                                }
+                            } catch (e: Exception) {
+                                Log.e("CalendarFragment", "Exception parsing CourseEvent: ${e.message}")
+                            }
+                        }
+                        adapter.submitList(events) // Refresh UI after adding events
+                    }
+
+                    override fun onCancelled(error: DatabaseError) {
+                        Log.e("CalendarFragment", "Firebase error: ${error.message}")
+                    }
+                })
+        }
+    }
+
+
+
 
     private fun fetchCourseSchedules(courses: List<Pair<String, String>>) {
         lifecycleScope.launch(Dispatchers.IO) {
@@ -172,7 +228,7 @@ class CalendarFragment : Fragment() {
     }
 
     private fun convertToMillisList(startDate: String, endDate: String, days: String, time: String): List<Long> {
-        val localTimeZone = TimeZone.getDefault() // ✅ 使用设备的本地时区
+        val localTimeZone = TimeZone.getDefault() // 使用设备的本地时区
         val sdfDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply { timeZone = localTimeZone }
         val sdfTime = SimpleDateFormat("HH:mm", Locale.getDefault()).apply { timeZone = localTimeZone }
         val calendar = Calendar.getInstance(localTimeZone)
@@ -246,6 +302,8 @@ class CalendarFragment : Fragment() {
         val userId = FirebaseAuth.getInstance().currentUser?.uid
         if (userId != null) {
             val userEventsRef = FirebaseDatabase.getInstance().getReference("events/$userId")
+
+            // Fetch personal events first
             userEventsRef.addValueEventListener(object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
                     events.clear()
@@ -258,18 +316,21 @@ class CalendarFragment : Fragment() {
                             events.add(event)
                         }
                     }
-                    fetchUserCourses() // rendering courses
-                    adapter.submitList(events)
+
+                    // Fetch user's enrolled courses and course events
+                    fetchUserCourses()
                 }
 
                 override fun onCancelled(error: DatabaseError) {
-                    Toast.makeText(requireContext(), "Failed to load events: ${error.message}", Toast.LENGTH_SHORT).show()
+                    Log.e("CalendarFragment", "Error loading personal events: ${error.message}")
                 }
             })
         } else {
-            Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
+            Log.e("CalendarFragment", "User is null, cannot fetch events")
         }
     }
+
+
 
     private fun showDeleteConfirmationDialog(event: MyEvent) {
         AlertDialog.Builder(requireContext())

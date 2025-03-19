@@ -5,7 +5,7 @@
     android:id="@+id/mobile_navigation"
     app:startDestination="@id/navigation_login">
 
-    <!-- Login Fragment (First screen on launch) -->
+    <!-- Login Fragment -->
     <fragment
         android:id="@+id/navigation_login"
         android:name="team05.watclass.ui.login.LoginFragment"
@@ -16,7 +16,6 @@
             app:destination="@id/navigation_home"
             app:popUpTo="@id/navigation_login"
             app:popUpToInclusive="true" />
-        <!-- Navigate to SignUp page -->
         <action
             android:id="@+id/action_login_to_signup"
             app:destination="@id/navigation_signup" />
@@ -28,13 +27,11 @@
         android:name="team05.watclass.ui.signup.SignupFragment"
         android:label="@string/title_signup"
         tools:layout="@layout/fragment_signup">
-        <!-- Navigate to Home after successful sign-up -->
         <action
             android:id="@+id/action_signup_to_home"
             app:destination="@id/navigation_home"
             app:popUpTo="@id/navigation_signup"
             app:popUpToInclusive="true" />
-        <!-- Navigate back to Login -->
         <action
             android:id="@+id/action_signup_to_login"
             app:destination="@id/navigation_login" />
@@ -46,11 +43,9 @@
         android:name="team05.watclass.ui.home.HomeFragment"
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home">
-        <!-- Navigate to Course Detail -->
         <action
             android:id="@+id/action_home_to_courseDetail"
             app:destination="@id/navigation_courseDetail" />
-        <!-- Navigate to Add Class Page -->
         <action
             android:id="@+id/action_home_to_add_class"
             app:destination="@id/navigation_add_class" />
@@ -63,13 +58,39 @@
         android:label="@string/title_add_course"
         tools:layout="@layout/fragment_add_course"/>
 
+    <!-- Course Detail Fragment -->
+    <fragment
+        android:id="@+id/navigation_courseDetail"
+        android:name="team05.watclass.ui.home.CourseDetailFragment"
+        android:label="@string/title_course_detail"
+        tools:layout="@layout/fragment_course_detail">
+        <argument
+            android:name="courseId"
+            app:argType="string" />
+
+        <!-- Move navigation action here -->
+        <action
+            android:id="@+id/action_courseDetailFragment_to_addCourseEventFragment"
+            app:destination="@id/navigation_add_course_event"/>
+    </fragment>
+
+    <!-- Add Course Event Fragment -->
+    <fragment
+        android:id="@+id/navigation_add_course_event"
+        android:name="team05.watclass.ui.home.courseDetail.AddCourseEventFragment"
+        android:label="Add Course Event"
+        tools:layout="@layout/fragment_add_course_event">
+        <argument
+            android:name="courseId"
+            app:argType="string" />
+    </fragment>
+
     <!-- Calendar Fragment -->
     <fragment
         android:id="@+id/navigation_calendar"
         android:name="team05.watclass.ui.calendar.CalendarFragment"
         android:label="@string/title_calendar"
         tools:layout="@layout/fragment_calendar">
-        <!-- Add this action to navigate to the Add Event screen -->
         <action
             android:id="@+id/action_calendar_to_add_event"
             app:destination="@id/navigation_add_event"/>
@@ -81,8 +102,6 @@
         android:name="team05.watclass.ui.profile.ProfileFragment"
         android:label="@string/title_profile"
         tools:layout="@layout/fragment_profile">
-
-        <!-- logout action: nav back to login and clears back stack -->
         <action
             android:id="@+id/action_profile_to_login"
             app:destination="@id/navigation_login"
@@ -103,22 +122,9 @@
         android:name="team05.watclass.ui.addevent.AddeventFragment"
         android:label="@string/title_add_event"
         tools:layout="@layout/fragment_addevent">
-
-        <!-- move to CalendarFragment -->
         <action
             android:id="@+id/action_add_event_to_calendar"
             app:destination="@id/navigation_calendar"/>
-    </fragment>
-
-    <!-- Course Detail Fragment -->
-    <fragment
-        android:id="@+id/navigation_courseDetail"
-        android:name="team05.watclass.ui.home.CourseDetailFragment"
-        android:label="@string/title_course_detail"
-        tools:layout="@layout/fragment_course_detail">
-        <argument
-            android:name="courseId"
-            app:argType="string" />
     </fragment>
 
 </navigation>
