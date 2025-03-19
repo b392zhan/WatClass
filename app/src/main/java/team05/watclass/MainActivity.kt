@@ -1,5 +1,7 @@
 package team05.watclass
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
@@ -9,6 +11,7 @@ import android.view.MenuItem
 import android.view.WindowInsetsController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
@@ -31,12 +34,15 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        requestNotificationPermission()
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         val navView: BottomNavigationView = binding.navView
 
-        notificationViewModel = ViewModelProvider(this).get(NotificationViewModel::class.java)
+        val factory = NotificationViewModel.Factory(applicationContext)
+        notificationViewModel = ViewModelProvider(this, factory).get(NotificationViewModel::class.java)
 
         notificationViewModel.notificationCount.observe(this) { count ->
             updateNotificationIcon(count)
@@ -113,6 +119,20 @@ class MainActivity : AppCompatActivity() {
         }
 
         return true
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Android 13+
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    1
+                )
+            }
+        }
     }
 
     private fun updateNotificationIcon(count: Int) {
