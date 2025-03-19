@@ -125,7 +125,7 @@ class NotificationViewModel(private val context: Context) : ViewModel() {
     fun updateNotificationCount(count: Int) {
         _notificationCount.postValue(count)
 
-        // **显示或移除 Android 通知**
+       
         if (count > 0) {
             showPersistentNotification()
         } else {
@@ -152,7 +152,7 @@ class NotificationViewModel(private val context: Context) : ViewModel() {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             Log.w("NotificationViewModel", "Missing POST_NOTIFICATIONS permission, skipping notification.")
-            return // **没有权限时，跳过通知**
+            return 
         }
 
         val intent = Intent(context, MainActivity::class.java).apply {
