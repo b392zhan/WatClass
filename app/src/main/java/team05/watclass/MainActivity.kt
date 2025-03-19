@@ -21,6 +21,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.google.firebase.auth.FirebaseAuth
 import team05.watclass.databinding.ActivityMainBinding
 import team05.watclass.ui.notifications.NotificationViewModel
 
@@ -80,6 +81,18 @@ class MainActivity : AppCompatActivity() {
         // enable action bar
         setupActionBarWithNavController(navController, appBarConfiguration)
         navView.setupWithNavController(navController)
+
+        val currentUser = FirebaseAuth.getInstance().currentUser
+
+        if (intent.getBooleanExtra("FROM_NOTIFICATION", false)) {
+            if (currentUser != null) {
+                navController.navigate(R.id.navigation_notifications)
+            }
+        } else {
+            if (currentUser == null) {
+                navController.navigate(R.id.navigation_login)
+            }
+        }
 
         // show/hide action bar and bottom nav based on the destination
         navController.addOnDestinationChangedListener { _, destination, _ ->
