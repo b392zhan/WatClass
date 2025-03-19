@@ -63,7 +63,8 @@ class CourseDetailFragment : Fragment() {
             return
         }
 
-        val membersRef = database.child("courses").child(courseId!!).child("members")
+        val courseRef = database.child("courses").child(courseId!!)
+        val membersRef = courseRef.child("members")
 
         membersRef.get().addOnSuccessListener { snapshot ->
             val membersList = snapshot.children.mapNotNull { it.getValue(String::class.java) }.toMutableList()
@@ -73,10 +74,16 @@ class CourseDetailFragment : Fragment() {
                 return@addOnSuccessListener
             }
 
+            // Remove the user from the course
             membersList.remove(userId)
             membersRef.setValue(membersList).addOnSuccessListener {
                 Toast.makeText(requireContext(), "Successfully exited course", Toast.LENGTH_SHORT).show()
-                findNavController().navigateUp() // Navigate back to HomeFragment
+
+                // 🔍 Check if any instructors are left
+                checkAndDeleteCourseIfNoInstructorsLeft()
+
+                // Navigate back to HomeFragment
+                findNavController().navigateUp()
             }.addOnFailureListener {
                 Toast.makeText(requireContext(), "Failed to exit course", Toast.LENGTH_SHORT).show()
             }
@@ -84,6 +91,48 @@ class CourseDetailFragment : Fragment() {
             Toast.makeText(requireContext(), "Error retrieving course members", Toast.LENGTH_SHORT).show()
         }
     }
+
+    private fun checkAndDeleteCourseIfNoInstructorsLeft() {
+        val membersRef = database.child("courses").child(courseId!!).child("members")
+
+        membersRef.get().addOnSuccessListener { snapshot ->
+            val membersList = snapshot.children.mapNotNull { it.getValue(String::class.java) }
+
+            // 🔍 Check if any instructor remains in the course
+            var hasInstructor = false
+            val userRef = database.child("users")
+
+            var processedCount = 0
+            if (membersList.isEmpty()) {
+                // If no members remain, delete the course immediately
+                deleteCourse()
+                return@addOnSuccessListener
+            }
+
+            for (memberId in membersList) {
+                userRef.child(memberId).child("userType").get().addOnSuccessListener { userSnapshot ->
+                    if (userSnapshot.getValue(String::class.java) == "instructor") {
+                        hasInstructor = true
+                    }
+
+                    processedCount++
+                    if (processedCount == membersList.size && !hasInstructor) {
+                        // No instructors left, delete the course
+                        deleteCourse()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun deleteCourse() {
+        database.child("courses").child(courseId!!).removeValue().addOnSuccessListener {
+            Toast.makeText(requireContext(), "Course deleted as no instructors remained", Toast.LENGTH_SHORT).show()
+        }.addOnFailureListener {
+            Toast.makeText(requireContext(), "Failed to delete course", Toast.LENGTH_SHORT).show()
+        }
+    }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
