@@ -80,7 +80,28 @@ class MainActivity : AppCompatActivity() {
 
         // enable action bar
         setupActionBarWithNavController(navController, appBarConfiguration)
-        navView.setupWithNavController(navController)
+        navView.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.navigation_home -> {
+                    navController.popBackStack(R.id.navigation_home, false)
+                    navController.navigate(R.id.navigation_home)
+                    true
+                }
+                R.id.navigation_calendar -> {
+                    if (navController.currentDestination?.id != R.id.navigation_calendar) {
+                        navController.navigate(R.id.navigation_calendar)
+                    }
+                    true
+                }
+                R.id.navigation_profile -> {
+                    if (navController.currentDestination?.id != R.id.navigation_profile) {
+                        navController.navigate(R.id.navigation_profile)
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
 
         val currentUser = FirebaseAuth.getInstance().currentUser
 
