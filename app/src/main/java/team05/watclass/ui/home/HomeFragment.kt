@@ -32,15 +32,39 @@ class HomeFragment : Fragment() {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         database = FirebaseDatabase.getInstance().reference
 
+        // 🔹 Set button to GONE initially to prevent flashing
+        binding.fabAddCourse.visibility = View.GONE
+
         setupRecyclerView()
         setupJoinCourseButton()
         loadUserCourses()
+        checkUserType() // ✅ Only show button if instructor
 
         homeViewModel.userName.observe(viewLifecycleOwner) { name ->
             binding.profileName.text = name
         }
 
+        // Navigate to Add Course Page
+        binding.fabAddCourse.setOnClickListener {
+            findNavController().navigate(R.id.action_home_to_add_class)
+        }
+
         return binding.root
+    }
+
+    private fun checkUserType() {
+        if (userId == null) return
+
+        database.child("users").child(userId).child("userType").get()
+            .addOnSuccessListener { snapshot ->
+                val userType = snapshot.getValue(String::class.java) ?: "student"
+                if (userType == "instructor") {
+                    binding.fabAddCourse.visibility = View.VISIBLE // ✅ Show only for instructors
+                }
+            }
+            .addOnFailureListener {
+                binding.fabAddCourse.visibility = View.GONE // ✅ Hide in case of error
+            }
     }
 
     private fun setupRecyclerView() {
@@ -48,12 +72,11 @@ class HomeFragment : Fragment() {
             val bundle = Bundle().apply {
                 putString("courseId", course.id)
             }
-            findNavController().navigate(R.id.navigation_courseDetail, bundle) // Navigate to CourseDetailFragment
+            findNavController().navigate(R.id.navigation_courseDetail, bundle)
         }
         binding.recyclerCourses.layoutManager = LinearLayoutManager(context)
         binding.recyclerCourses.adapter = courseAdapter
     }
-
 
     private fun setupJoinCourseButton() {
         binding.btnJoinCourse.setOnClickListener {

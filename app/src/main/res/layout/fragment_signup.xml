@@ -123,6 +123,16 @@
                     android:paddingStart="48dp" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Checkbox for Instructor/TA sign-up -->
+            <CheckBox
+                android:id="@+id/checkbox_instructor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sign up as TA or Instructor"
+                android:layout_marginTop="16dp"
+                android:textColor="@color/black"/>
+
+
             <!-- Create Account Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_create_account"
