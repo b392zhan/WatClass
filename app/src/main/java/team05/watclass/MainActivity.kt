@@ -1,5 +1,7 @@
 package team05.watclass
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
@@ -9,6 +11,7 @@ import android.view.MenuItem
 import android.view.WindowInsetsController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
@@ -18,6 +21,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.google.firebase.auth.FirebaseAuth
 import team05.watclass.databinding.ActivityMainBinding
 import team05.watclass.ui.notifications.NotificationViewModel
 
@@ -31,12 +35,15 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        requestNotificationPermission()
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         val navView: BottomNavigationView = binding.navView
 
-        notificationViewModel = ViewModelProvider(this).get(NotificationViewModel::class.java)
+        val factory = NotificationViewModel.Factory(applicationContext)
+        notificationViewModel = ViewModelProvider(this, factory).get(NotificationViewModel::class.java)
 
         notificationViewModel.notificationCount.observe(this) { count ->
             updateNotificationIcon(count)
@@ -73,7 +80,40 @@ class MainActivity : AppCompatActivity() {
 
         // enable action bar
         setupActionBarWithNavController(navController, appBarConfiguration)
-        navView.setupWithNavController(navController)
+        navView.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.navigation_home -> {
+                    navController.popBackStack(R.id.navigation_home, false)
+                    navController.navigate(R.id.navigation_home)
+                    true
+                }
+                R.id.navigation_calendar -> {
+                    if (navController.currentDestination?.id != R.id.navigation_calendar) {
+                        navController.navigate(R.id.navigation_calendar)
+                    }
+                    true
+                }
+                R.id.navigation_profile -> {
+                    if (navController.currentDestination?.id != R.id.navigation_profile) {
+                        navController.navigate(R.id.navigation_profile)
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+
+        val currentUser = FirebaseAuth.getInstance().currentUser
+
+        if (intent.getBooleanExtra("FROM_NOTIFICATION", false)) {
+            if (currentUser != null) {
+                navController.navigate(R.id.navigation_notifications)
+            }
+        } else {
+            if (currentUser == null) {
+                navController.navigate(R.id.navigation_login)
+            }
+        }
 
         // show/hide action bar and bottom nav based on the destination
         navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -113,6 +153,20 @@ class MainActivity : AppCompatActivity() {
         }
 
         return true
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Android 13+
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    1
+                )
+            }
+        }
     }
 
     private fun updateNotificationIcon(count: Int) {

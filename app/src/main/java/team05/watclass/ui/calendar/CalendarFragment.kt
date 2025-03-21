@@ -306,8 +306,10 @@ class CalendarFragment : Fragment() {
             // Fetch personal events first
             userEventsRef.addValueEventListener(object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
-                    events.clear() // Clear previous events
-
+                    events.clear()
+                    try {
+                        binding.weekView.invalidate()
+                    }catch (_: Exception){}
                     for (childSnapshot in snapshot.children) {
                         val event = childSnapshot.getValue(MyEvent::class.java)
                         if (event != null) {
