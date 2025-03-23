@@ -64,8 +64,26 @@ class AddCourseFragment : Fragment() {
             Toast.makeText(context, "Select valid dates", Toast.LENGTH_SHORT).show()
             return false
         }
+
+        // Check: End date should not be earlier than start date
+        try {
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+            val start = sdf.parse(startDate)
+            val end = sdf.parse(endDate)
+
+            if (start != null && end != null && end.before(start)) {
+                Toast.makeText(context, "End date cannot be earlier than start date", Toast.LENGTH_LONG).show()
+                return false
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(context, "Invalid date format", Toast.LENGTH_SHORT).show()
+            return false
+        }
+
         return true
     }
+
 
     private fun saveCourse(courseId: String, courseCode: String, courseName: String, startDate: String, endDate: String) {
         viewModel.addCourse(courseId, courseCode, courseName, startDate, endDate)

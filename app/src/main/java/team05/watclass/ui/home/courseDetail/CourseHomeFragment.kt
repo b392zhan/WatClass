@@ -22,23 +22,20 @@ class CourseHomeFragment : Fragment() {
     private var courseId: String? = null
     private lateinit var eventAdapter: CourseEventAdapter
     private lateinit var database: DatabaseReference
-    private val eventsList = mutableListOf<CourseEvent>()
     private val userId = FirebaseAuth.getInstance().currentUser?.uid
-    private var isInstructor = false // 🔹 Track user role
+    private var isInstructor = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentCourseHomeBinding.inflate(inflater, container, false)
 
-        // 🔹 Hide FAB initially
         binding.fabAddEvent.visibility = View.GONE
 
-        // Retrieve courseId
         courseId = arguments?.getString("courseId")
         Log.d("CourseHomeFragment", "Received courseId: $courseId")
 
         database = FirebaseDatabase.getInstance().reference
 
-        checkIfUserIsInstructor() // 🔥 Fetch role first, then load UI
+        checkIfUserIsInstructor()
 
         binding.fabAddEvent.setOnClickListener {
             navigateToAddCourseEvent()
@@ -56,14 +53,14 @@ class CourseHomeFragment : Fragment() {
                 isInstructor = (userType == "instructor")
 
                 if (isInstructor) {
-                    binding.fabAddEvent.visibility = View.VISIBLE // ✅ Show FAB only for instructors
+                    binding.fabAddEvent.visibility = View.VISIBLE
                 }
 
-                setupRecyclerView() // ✅ Now that we have the role, load RecyclerView
-                fetchCourseEvents() // ✅ Fetch events now
+                setupRecyclerView()
+                fetchCourseEvents()
             }
             .addOnFailureListener {
-                setupRecyclerView() // Still setup UI to avoid crashes
+                setupRecyclerView()
                 fetchCourseEvents()
             }
     }
@@ -90,7 +87,7 @@ class CourseHomeFragment : Fragment() {
     }
 
     private fun deleteEvent(event: CourseEvent) {
-        if (courseId == null || !isInstructor) return // 🔹 Prevent unauthorized deletes
+        if (courseId == null || !isInstructor) return
 
         val eventRef = database.child("courseEvents").child(event.id)
         val courseRef = database.child("courses").child(courseId!!).child("events").child(event.id)
@@ -98,8 +95,7 @@ class CourseHomeFragment : Fragment() {
         eventRef.removeValue().addOnSuccessListener {
             courseRef.removeValue().addOnSuccessListener {
                 Toast.makeText(requireContext(), "Event deleted successfully", Toast.LENGTH_SHORT).show()
-                eventsList.remove(event)
-                eventAdapter.submitList(eventsList.toList())
+                eventAdapter.removeEvent(event) // Immediately update UI
             }.addOnFailureListener {
                 Toast.makeText(requireContext(), "Failed to remove from course", Toast.LENGTH_SHORT).show()
             }
@@ -109,14 +105,12 @@ class CourseHomeFragment : Fragment() {
     }
 
     private fun navigateToAddCourseEvent() {
-        if (courseId != null) {
+        courseId?.let {
             val bundle = Bundle().apply {
-                putString("courseId", courseId)
+                putString("courseId", it)
             }
             findNavController().navigate(R.id.action_courseDetailFragment_to_addCourseEventFragment, bundle)
-        } else {
-            Log.e("CourseHomeFragment", "Error: courseId is null. Cannot add event.")
-        }
+        } ?: Log.e("CourseHomeFragment", "Error: courseId is null. Cannot add event.")
     }
 
     override fun onDestroyView() {

@@ -21,7 +21,16 @@ class CourseEventAdapter(
     fun submitList(events: List<CourseEvent>) {
         eventList.clear()
         eventList.addAll(events)
-        notifyDataSetChanged() // Ensure UI refreshes instantly
+        notifyDataSetChanged() // Use this only for full refresh
+    }
+
+    // Remove a single event by ID and notify RecyclerView
+    fun removeEvent(event: CourseEvent) {
+        val index = eventList.indexOfFirst { it.id == event.id }
+        if (index != -1) {
+            eventList.removeAt(index)
+            notifyItemRemoved(index)
+        }
     }
 
     private val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
@@ -41,9 +50,7 @@ class CourseEventAdapter(
 
             binding.eventTime.text = "$startDate, $startTime - $endDate, $endTime"
 
-            // 🔹 Hide delete button if user is NOT an instructor
             binding.btnDeleteEvent.visibility = if (isInstructor) View.VISIBLE else View.GONE
-
             binding.btnDeleteEvent.iconTint =
                 ContextCompat.getColorStateList(binding.root.context, R.color.maroon)
 

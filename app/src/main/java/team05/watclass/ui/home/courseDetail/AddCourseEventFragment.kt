@@ -86,6 +86,12 @@ class AddCourseEventFragment : Fragment() {
             return
         }
 
+        // Check: End datetime should not be before start datetime
+        if (endMillis < startMillis) {
+            Toast.makeText(requireContext(), "End date/time cannot be earlier than start date/time.", Toast.LENGTH_LONG).show()
+            return
+        }
+
         val database = FirebaseDatabase.getInstance().reference
         val eventId = database.child("courseEvents").push().key ?: return
         val newEvent = CourseEvent(eventId, name, note, startMillis, endMillis, eventType, courseId!!)
@@ -96,6 +102,7 @@ class AddCourseEventFragment : Fragment() {
                 findNavController().popBackStack()
             }
     }
+
 
     private fun convertToMillis(dateStr: String, timeStr: String): Long? {
         return try {
