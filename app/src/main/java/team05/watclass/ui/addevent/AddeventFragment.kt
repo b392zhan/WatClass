@@ -84,7 +84,6 @@ class AddeventFragment : Fragment() {
         val endTime = binding.inputEndTime.text.toString()
         val eventType = eventTypeSpinner.selectedItem.toString().lowercase(Locale.ROOT)
 
-
         if (eventType == "*select type*") {
             Toast.makeText(requireContext(), "Please select an event type", Toast.LENGTH_SHORT).show()
             return
@@ -100,10 +99,33 @@ class AddeventFragment : Fragment() {
             val eventId = eventsRef.push().key ?: return
 
             val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).apply {
-                timeZone = TimeZone.getDefault() // 强制使用设备本地时区（EST 或 GMT）
+                timeZone = TimeZone.getDefault()
             }
-            val startMillis = sdf.parse("$startDate $startTime")?.time ?: return
-            val endMillis = sdf.parse("$endDate $endTime")?.time ?: return
+
+            val startMillis = try {
+                sdf.parse("$startDate $startTime")?.time
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+
+            val endMillis = try {
+                sdf.parse("$endDate $endTime")?.time
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+
+            if (startMillis == null || endMillis == null) {
+                Toast.makeText(requireContext(), "Invalid date/time format", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            // Check: End must not be earlier than Start
+            if (endMillis < startMillis) {
+                Toast.makeText(requireContext(), "End date/time cannot be earlier than start date/time.", Toast.LENGTH_LONG).show()
+                return
+            }
 
             val newEvent = MyEvent(
                 id = eventId.hashCode().toLong(),
@@ -119,7 +141,7 @@ class AddeventFragment : Fragment() {
                     Toast.makeText(requireContext(), "Event added successfully!", Toast.LENGTH_SHORT).show()
                     val navController = findNavController()
                     val bundle = Bundle().apply {
-                        putBoolean("refresh_calendar", true) // pass true，tell CalendarFragment refresh
+                        putBoolean("refresh_calendar", true)
                     }
                     navController.navigate(team05.watclass.R.id.action_add_event_to_calendar, bundle)
                 }
@@ -128,6 +150,7 @@ class AddeventFragment : Fragment() {
                 }
         }
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()

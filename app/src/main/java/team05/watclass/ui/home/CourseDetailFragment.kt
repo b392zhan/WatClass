@@ -13,6 +13,7 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import team05.watclass.R
 import team05.watclass.databinding.FragmentCourseDetailBinding
 import team05.watclass.ui.home.courseDetail.CourseDetailPagerAdapter
 
@@ -74,16 +75,17 @@ class CourseDetailFragment : Fragment() {
                 return@addOnSuccessListener
             }
 
-            // Remove the user from the course
+            // Remove user from the list
             membersList.remove(userId)
+
             membersRef.setValue(membersList).addOnSuccessListener {
                 Toast.makeText(requireContext(), "Successfully exited course", Toast.LENGTH_SHORT).show()
 
-                // 🔍 Check if any instructors are left
-                checkAndDeleteCourseIfNoInstructorsLeft()
+                // Navigate FIRST, before doing more DB operations
+                findNavController().navigate(R.id.navigation_home)
 
-                // Navigate back to HomeFragment
-                findNavController().navigateUp()
+                // Then check for course deletion in background
+                checkAndDeleteCourseIfNoInstructorsLeft()
             }.addOnFailureListener {
                 Toast.makeText(requireContext(), "Failed to exit course", Toast.LENGTH_SHORT).show()
             }
@@ -91,6 +93,7 @@ class CourseDetailFragment : Fragment() {
             Toast.makeText(requireContext(), "Error retrieving course members", Toast.LENGTH_SHORT).show()
         }
     }
+
 
     private fun checkAndDeleteCourseIfNoInstructorsLeft() {
         val membersRef = database.child("courses").child(courseId!!).child("members")
@@ -126,12 +129,23 @@ class CourseDetailFragment : Fragment() {
     }
 
     private fun deleteCourse() {
-        database.child("courses").child(courseId!!).removeValue().addOnSuccessListener {
-            Toast.makeText(requireContext(), "Course deleted as no instructors remained", Toast.LENGTH_SHORT).show()
+        val id = courseId
+        if (id == null) {
+            Log.e("CourseDetailFragment", "Course ID is null, can't delete course.")
+            return
+        }
+
+        database.child("courses").child(id).removeValue().addOnSuccessListener {
+            if (isAdded) {
+                Toast.makeText(requireContext(), "Course deleted as no instructors remained", Toast.LENGTH_SHORT).show()
+            }
         }.addOnFailureListener {
-            Toast.makeText(requireContext(), "Failed to delete course", Toast.LENGTH_SHORT).show()
+            if (isAdded) {
+                Toast.makeText(requireContext(), "Failed to delete course", Toast.LENGTH_SHORT).show()
+            }
         }
     }
+
 
 
     override fun onDestroyView() {
