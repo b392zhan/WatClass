@@ -12,13 +12,15 @@ import androidx.navigation.fragment.findNavController
 import team05.watclass.R
 import team05.watclass.databinding.FragmentSignupBinding
 import team05.watclass.model.User
-import team05.watclass.ui.signup.SignupViewModel
 
 class SignupFragment : Fragment() {
 
     private var _binding: FragmentSignupBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: SignupViewModel by viewModels()
+    private val viewModel: SignupViewModel by viewModels {
+        SignupViewModelFactory(SignupRepository())
+    }
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
